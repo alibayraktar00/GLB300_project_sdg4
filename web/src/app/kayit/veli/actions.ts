@@ -7,8 +7,11 @@ import { guardianSignupSchema, signupFieldErrors, type SignupFieldErrors } from 
 import { createSupabaseServerClient, setRememberChoice } from '@/server/supabase';
 import { tr } from '@/strings/tr';
 
+/** Hata sonrası formda kalacak değerler (şifre geri gönderilmez). */
+export type SignupValues = { name: string; email: string; readNotice: boolean; readTerms: boolean };
+
 export type SignupState =
-  | { phase: 'form'; fieldErrors?: SignupFieldErrors; formError?: string }
+  | { phase: 'form'; values?: SignupValues; fieldErrors?: SignupFieldErrors; formError?: string }
   | { phase: 'check-email'; email: string }
   | null;
 
@@ -26,6 +29,12 @@ async function confirmUrl(): Promise<string> {
  * doğrudan veli paneline geçilir. Hesap zaten varsa da aynı yanıt döner (hesap var mı yok mu sızdırılmaz).
  */
 export async function registerGuardian(_previous: SignupState, formData: FormData): Promise<SignupState> {
+  const values: SignupValues = {
+    name: String(formData.get('name') ?? ''),
+    email: String(formData.get('email') ?? ''),
+    readNotice: formData.get('readNotice') === 'on',
+    readTerms: formData.get('readTerms') === 'on',
+  };
   const parsed = guardianSignupSchema.safeParse({
     name: formData.get('name'),
     email: formData.get('email'),
@@ -33,7 +42,7 @@ export async function registerGuardian(_previous: SignupState, formData: FormDat
     readNotice: formData.get('readNotice'),
     readTerms: formData.get('readTerms'),
   });
-  if (!parsed.success) return { phase: 'form', fieldErrors: signupFieldErrors(parsed.error) };
+  if (!parsed.success) return { phase: 'form', values, fieldErrors: signupFieldErrors(parsed.error) };
 
   let signedIn = false;
   try {
@@ -46,11 +55,15 @@ export async function registerGuardian(_previous: SignupState, formData: FormDat
         emailRedirectTo: await confirmUrl(),
       },
     });
-    if (error) return { phase: 'form', formError: tr.signup.errors.unavailable };
+    // Supabase adresi kabul etmezse (ör. ayrılmış alan adı) bu alanın hatası olarak gösterilir.
+    if (error?.code === 'email_address_invalid') {
+      return { phase: 'form', values, fieldErrors: { email: tr.auth.errors.emailInvalid } };
+    }
+    if (error) return { phase: 'form', values, formError: tr.signup.errors.unavailable };
     signedIn = Boolean(data.session);
     if (signedIn) await setRememberChoice(false);
   } catch {
-    return { phase: 'form', formError: tr.signup.errors.unavailable };
+    return { phase: 'form', values, formError: tr.signup.errors.unavailable };
   }
   // redirect() bir istisna fırlatır; try/catch dışında çağrılmalı.
   if (signedIn) redirect('/veli/panel');

@@ -56,8 +56,18 @@ describe('veli kaydı eylemi', () => {
     expect(signUp).not.toHaveBeenCalled();
   });
 
-  it('Supabase hatası ayrıntı sızdırmaz', async () => {
+  it('Supabase hatası ayrıntı sızdırmaz; yazılanlar (şifre hariç) formda kalır', async () => {
     signUp.mockResolvedValue({ data: { session: null }, error: { message: 'Email rate limit exceeded' } });
-    expect(await registerGuardian(null, form(valid))).toEqual({ phase: 'form', formError: tr.signup.errors.unavailable });
+    expect(await registerGuardian(null, form(valid))).toEqual({
+      phase: 'form',
+      values: { name: 'Ayşe Yılmaz', email: 'veli@example.com', readNotice: true, readTerms: true },
+      formError: tr.signup.errors.unavailable,
+    });
+  });
+
+  it('Supabase adresi geçersiz sayarsa e-posta alanında gösterilir', async () => {
+    signUp.mockResolvedValue({ data: { session: null }, error: { code: 'email_address_invalid', message: 'invalid' } });
+    const state = await registerGuardian(null, form(valid));
+    expect(state?.phase === 'form' && state.fieldErrors).toEqual({ email: tr.auth.errors.emailInvalid });
   });
 });

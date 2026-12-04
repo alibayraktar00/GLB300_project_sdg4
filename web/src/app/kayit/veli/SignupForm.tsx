@@ -29,6 +29,8 @@ export function SignupForm() {
   }
 
   const errors = state?.phase === 'form' ? state : null;
+  // Gönderimden sonra form sıfırlanır; değerler sunucudan dönen durumdan geri yüklenir (şifre hariç).
+  const values = errors?.values;
   return (
     <form action={action} className={styles.form} noValidate>
       {errors?.formError ? <Banner tone="error">{errors.formError}</Banner> : null}
@@ -38,6 +40,7 @@ export function SignupForm() {
         name="name"
         type="text"
         autoComplete="name"
+        defaultValue={values?.name}
         required
         error={errors?.fieldErrors?.name}
       />
@@ -47,6 +50,7 @@ export function SignupForm() {
         type="email"
         autoComplete="email"
         inputMode="email"
+        defaultValue={values?.email}
         required
         error={errors?.fieldErrors?.email}
       />
@@ -60,9 +64,14 @@ export function SignupForm() {
         error={errors?.fieldErrors?.password}
       />
       <div className={styles.consents}>
-        <Switch name="readNotice" label={tr.signup.readNotice} />
+        <Switch name="readNotice" label={tr.signup.readNotice} defaultChecked={values?.readNotice} />
         {errors?.fieldErrors?.readNotice ? <p className={styles.error}>{errors.fieldErrors.readNotice}</p> : null}
-        <Switch name="readTerms" label={tr.signup.readTerms} help={tr.signup.legalLinks} />
+        <Switch
+          name="readTerms"
+          label={tr.signup.readTerms}
+          help={tr.signup.legalLinks}
+          defaultChecked={values?.readTerms}
+        />
         {errors?.fieldErrors?.readTerms ? <p className={styles.error}>{errors.fieldErrors.readTerms}</p> : null}
       </div>
       <Button type="submit" expand loading={pending}>
