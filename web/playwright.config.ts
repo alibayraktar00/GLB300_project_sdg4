@@ -18,6 +18,9 @@ const BASE_URL = `http://127.0.0.1:${PORT}`;
 const GALLERY_PORT = 3101;
 const GALLERY_URL = `http://127.0.0.1:${GALLERY_PORT}`;
 const isCI = Boolean(process.env.CI);
+// Testler Supabase'siz koşar: bilgisayardaki web/.env.local okunmasın diye değerler boş verilir
+// (Next.js, ortamda zaten tanımlı olan değişkenin üzerine .env dosyasını yazmaz).
+const NO_SUPABASE = { SUPABASE_URL: '', SUPABASE_PUBLISHABLE_KEY: '' };
 
 export default defineConfig({
   testDir: './e2e',
@@ -46,14 +49,14 @@ export default defineConfig({
       reuseExistingServer: !isCI,
       timeout: 60_000,
       // Sunucuya Supabase anahtarı verilmez: uygulama bu durumda da çökmemelidir.
-      env: { NEXT_TELEMETRY_DISABLED: '1' },
+      env: { NEXT_TELEMETRY_DISABLED: '1', ...NO_SUPABASE },
     },
     {
       command: `npm run start -- --port ${GALLERY_PORT}`,
       url: `${GALLERY_URL}/api/health`,
       reuseExistingServer: !isCI,
       timeout: 60_000,
-      env: { NEXT_TELEMETRY_DISABLED: '1', GALLERY: 'on' },
+      env: { NEXT_TELEMETRY_DISABLED: '1', GALLERY: 'on', ...NO_SUPABASE },
     },
   ],
 });

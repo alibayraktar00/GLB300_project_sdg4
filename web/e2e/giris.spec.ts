@@ -87,7 +87,8 @@ test.describe('veli kaydı', { tag: '@kisa' }, () => {
   });
 });
 
-test.describe('gönüllü başvurusu', { tag: '@kisa' }, () => {
+// Gönüllü başvuru sayfası (/basvuru) bu sürümde yok; sayfa eklenince bu testler yeniden açılır.
+test.describe.skip('gönüllü başvurusu', { tag: '@kisa' }, () => {
   test('/basvuru: tek başlık, erişilebilirlik ihlali yok, yatay kaydırma yok', async ({ page }) => {
     await dismissCookieNotice(page);
     await page.goto('/basvuru');

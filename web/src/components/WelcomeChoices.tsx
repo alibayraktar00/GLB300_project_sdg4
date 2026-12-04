@@ -7,8 +7,8 @@ import styles from './WelcomeChoices.module.css';
  * Açılış ekranının üç giriş seçeneği: Veliyim / Gönüllüyüm / Öğrenciyim. Her biri tamamı tıklanabilir tek bir
  * bağlantı kartıdır (tek dokunma alanı, tek ekran okuyucu öğesi: başlık + açıklama birlikte okunur).
  *
- * Veli ve gönüllü e-posta ile (/giris), öğrenci kullanıcı adıyla (/giris/ogrenci) girer. Veli kaydı ve
- * gönüllü başvurusu sayfaları sonraki adımda eklenecek.
+ * Veli ve gönüllü e-posta ile (/giris), öğrenci kullanıcı adıyla (/giris/ogrenci) girer. Veli kaydı girişin
+ * altındaki bağlantıdadır (/kayit/veli). Gönüllü başvuru sayfası eklenene kadar gönüllü kartı da girişe gider.
  */
 export function WelcomeChoices() {
   return (
@@ -24,7 +24,7 @@ export function WelcomeChoices() {
         </CardLink>
       </li>
       <li>
-        <CardLink href="/basvuru">
+        <CardLink href="/giris">
           <CardContent
             icon="volunteer_activism"
             title={tr.home.volunteer.title}
