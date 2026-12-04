@@ -1,0 +1,24 @@
+/* Veli paneli: karşılama, çocuk listesi ve çıkış; tek sütun. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  max-inline-size: var(--measure-content);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

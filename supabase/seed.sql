@@ -36,8 +36,8 @@ insert into public.profiles (id, role, status, display_name) values
   ('22222222-2222-2222-2222-222222222222', 'ogrenci', 'aktif', 'Elif Yılmaz'),
   ('33333333-3333-3333-3333-333333333333', 'gonullu', 'aktif', 'Mehmet Demir');
 
-insert into public.students (profile_id, parent_id) values
-  ('22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111');
+insert into public.students (profile_id, parent_id, username) values
+  ('22222222-2222-2222-2222-222222222222', '11111111-1111-1111-1111-111111111111', 'elif');
 
 insert into public.tutors (profile_id, university) values
   ('33333333-3333-3333-3333-333333333333', 'Orta Doğu Teknik Üniversitesi');

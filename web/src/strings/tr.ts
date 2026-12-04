@@ -52,6 +52,7 @@ export const tr = {
     adultLink: 'Veli ya da gönüllü girişi',
     signupPrompt: 'Veli hesabı aç',
     signOut: 'Çıkış yap',
+    confirmFailed: 'Doğrulama bağlantısı geçersiz ya da süresi dolmuş. Hesabın doğrulandıysa giriş yapabilirsin.',
     statusTitle: 'Hesabın henüz aktif değil',
     statusBody: 'Hesabın henüz kullanıma açılmadı. Açılması için velinle veya proje yöneticisiyle iletişime geç.',
     welcome: (name: string) => `Hoş geldin, ${name}`,
@@ -85,6 +86,9 @@ export const tr = {
     otpLabel: 'Doğrulama kodu',
     otpSubmit: 'Hesabı aç',
     loginLink: 'Zaten hesabım var',
+    checkEmailTitle: 'E-postanı kontrol et',
+    checkEmailBody: (email: string) =>
+      `${email} adresine bir doğrulama bağlantısı gönderdik. Bağlantıya tıklayınca hesabın açılır ve panele geçersin.`,
     errors: {
       nameRequired: 'Adın yazılmalı.',
       nameInvalid: 'Ad yalnızca harf, boşluk, kesme işareti ve tire içerebilir.',
@@ -95,6 +99,15 @@ export const tr = {
       codeWrong: 'Kod doğru değil ya da süresi dolmuş. Yeni kod istenebilir.',
       unavailable: 'Kayıt şu anda yapılamıyor. Biraz sonra tekrar denenebilir.',
     },
+  },
+
+  guardianPanel: {
+    childrenTitle: 'Çocuklarım',
+    emptyTitle: 'Henüz çocuk hesabı yok',
+    emptyBody: 'Çocuğunun giriş yapabilmesi için önce onun hesabını oluştur.',
+    childLine: (grade: number, username: string | null) =>
+      username ? `${grade}. sınıf · Kullanıcı adı: ${username}` : `${grade}. sınıf`,
+    loadError: 'Çocuk listesi şu anda yüklenemedi. Sayfayı yenileyip tekrar dene.',
   },
 
   volunteer: {
