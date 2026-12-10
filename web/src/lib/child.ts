@@ -4,13 +4,21 @@ import { normalizeUsername } from '@/lib/auth';
 import { tr } from '@/strings/tr';
 
 /**
- * Çocuk hesabı ekleme doğrulaması (saf yardımcılar). Aynı kurallar `create-child-account` Edge Function'ında
- * ve veritabanı kısıtlarında (students, is_safe_name) yeniden denetlenir; buradaki doğrulama yalnızca kullanıcıya
- * erken ve anlaşılır geri bildirim verir.
+ * Çocuk hesabı ekleme doğrulaması (saf yardımcılar). Aynı kurallar veritabanında yeniden denetlenir
+ * (`public.create_child_account`, `students.username` kısıtı ve `profiles_student_nickname_check`); buradaki
+ * doğrulama yalnızca kullanıcıya erken ve anlaşılır geri bildirim verir.
  */
 
-/** Rumuz: yalnızca harf, tek boşluk, kesme işareti ve tire. Gerçek ad, rakam ya da iletişim bilgisi yazılamaz. */
-const NICKNAME_PATTERN = /^\p{L}+(?:[ '’-]\p{L}+)*$/u;
+/** Veritabanının rumuzda kabul ettiği harfler: temel Latin ve Türkçe harfler (ç, ğ, ı, İ, ö, ş, ü, â, î, û). */
+const NICKNAME_LETTERS = 'A-Za-zÇĞİÖŞÜÂÎÛçğıöşüâîû';
+
+/**
+ * Rumuz: yalnızca harf, harf grupları arasında tek boşluk, kesme işareti ya da tire; 1–30 karakter. Gerçek ad,
+ * rakam ya da iletişim bilgisi yazılamaz. Veritabanındaki kuralla birebir aynıdır
+ * (supabase/migrations/20261211000000_student_nickname_check.sql ve create_child_account); birini değiştirirken
+ * ötekini de değiştirin. Başka alfabelerin harfleri (é, ñ, ä…) burada reddedilir, yoksa veritabanı reddederdi.
+ */
+const NICKNAME_PATTERN = new RegExp(`^[${NICKNAME_LETTERS}]+(?:[ '’-][${NICKNAME_LETTERS}]+)*$`);
 const USERNAME_PATTERN = /^[a-z0-9][a-z0-9._-]{2,29}$/;
 
 export const childSchema = z.object({

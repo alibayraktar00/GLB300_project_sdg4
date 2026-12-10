@@ -1,5 +1,5 @@
 -- Yalnızca yerel geliştirme için test verisi (supabase db reset). Tüm şifreler: test1234
--- 1 veli, o velinin 1 öğrencisi, 1 gönüllü.
+-- 1 veli, o velinin 1 öğrencisi, 1 gönüllü; gönüllü bu öğrenciye atanmıştır (tutor_assignments).
 -- profile_created_by_server: kayıt tetikleyicisi bu kullanıcıları atlar; profilleri aşağıda elle eklenir.
 
 insert into auth.users (
@@ -41,3 +41,7 @@ insert into public.students (profile_id, parent_id, username) values
 
 insert into public.tutors (profile_id, university) values
   ('33333333-3333-3333-3333-333333333333', 'Orta Doğu Teknik Üniversitesi');
+
+-- Test gönüllüsü (gonullu@example.com) test öğrencisi elif ile çalışır.
+insert into public.tutor_assignments (tutor_id, student_id) values
+  ('33333333-3333-3333-3333-333333333333', '22222222-2222-2222-2222-222222222222');

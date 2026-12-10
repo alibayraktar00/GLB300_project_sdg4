@@ -29,12 +29,30 @@ export const tr = {
     ],
     safetyTitle: 'Güvenli ve ücretsiz',
     safety: [
-      { icon: 'check_circle', title: 'Onaylı gönüllüler', text: 'Gönüllüler üniversite öğrencisidir. Başvurular yönetici tarafından incelenir.' },
       { icon: 'check_circle', title: 'Güvenli iletişim', text: 'Tüm yazışmalar platform üzerinden yapılır. Görüntülü dersler için Google Meet veya Zoom bağlantıları kullanılabilir. Telefon numarası ve sosyal medya hesapları paylaşılmaz.' },
       { icon: 'family_restroom', title: 'Velinin gözü üzerinde', text: 'Veli soruları, cevapları ve ders geçmişini görür; derse istediği an katılabilir.' },
       { icon: 'volunteer_activism', title: 'Ücretsiz, reklamsız', text: 'Platform ücretsizdir. Reklam ve izleme yoktur.' },
     ],
-        galleryLink: 'Bileşen galerisi (geliştirici)',
+    galleryLink: 'Bileşen galerisi (geliştirici)',
+  },
+
+  /** Veli geri bildirimiyle eklenen açıklamalar: açılış sayfasında ve velinin Dersler sayfasında gösterilir. */
+  lessonInfo: {
+    videoTitle: 'Görüntülü dersler nasıl yapılır?',
+    videoText:
+      'Dersler Google Meet veya Zoom üzerinden yapılır. Ders saati belirlendiğinde bağlantı platformdaki "Dersler" sayfasında görünür. Ekstra bir program kurmana gerek yok, bağlantıya tıklayarak derse katılabilirsin. Dersler yaklaşık 30–40 dakika sürer ve velinin izni olmadan kayıt altına alınmaz.',
+    guardianJoinTitle: 'Veli derse nasıl katılır?',
+    guardianJoinText:
+      'Çocuğunun ders bağlantısını kendi "Dersler" sayfanda da görebilirsin. İlk derse velinin katılması gerekir. Sonraki derslere de istersen aynı bağlantı üzerinden katılabilirsin.',
+    volunteerTitle: 'Gönüllüler nasıl seçilir?',
+    volunteerText:
+      'Gönüllüler üniversite öğrencilerinden oluşur ve başvuru sırasında üniversite e-posta adreslerini kullanırlar. Başvurular, öğrenci belgeleri proje ekibi tarafından kontrol edilene kadar beklemede kalır. Onay almayan gönüllüler hiçbir öğrenciyle eşleştirilmez. Ayrıca gönüllülerin, çocuklarla iletişim kurallarını anlatan kısa bir rehberi okuması gerekir.',
+  },
+
+  guardianLessons: {
+    emptyTitle: 'Henüz planlanmış ders yok',
+    emptyBody: 'Ders saati belirlendiğinde bağlantı burada görünür.',
+    helpTitle: 'Dersler hakkında',
   },
 
   auth: {
@@ -150,9 +168,14 @@ export const tr = {
     grade: 'Sınıf',
     gradeOption: (grade: number) => `${grade}. sınıf`,
     username: 'Kullanıcı adı',
-    usernameHelp: 'Çocuk bununla giriş yapar. 3-30 karakter; küçük harf, rakam, nokta, tire ve alt çizgi.',
+    usernameHelp:
+      'Çocuğun sisteme giriş yaparken kullanacağı isimdir. Gerçek adını veya soyadını yazmana gerek yok. Örneğin, "elif8" veya "mavikus" gibi bir kullanıcı adı seçebilirsin. Kullanıcı adı 3–30 karakter arasında olmalı. Küçük harf, rakam, nokta, tire ve alt çizgi kullanabilirsin.',
     password: 'Şifre',
-    passwordHelp: 'En az 10 karakter; harf ve rakam içermeli. Çocuğa sen verirsin.',
+    passwordHelp:
+      'En az 10 karakterden oluşmalı ve hem harf hem de rakam içermeli. Şifreyi çocuğuna sen vereceksin. Daha sonra unutmamak için güvenli bir yere not edebilirsin.',
+    loginHelpTitle: 'Çocuk nasıl giriş yapar?',
+    loginHelpText:
+      'Giriş sayfasında "Öğrenciyim" seçeneğine tıklar ve oluşturduğun kullanıcı adı ile şifreyi yazarak hesabına giriş yapar.',
     next: 'Devam et',
     back: 'Geri dön',
     submit: 'Hesabı oluştur',
@@ -165,7 +188,8 @@ export const tr = {
     success: 'Çocuk hesabı oluşturuldu.',
     errors: {
       nicknameRequired: 'Rumuz yazılmalı.',
-      nicknameInvalid: 'Rumuz yalnızca harf, boşluk, kesme işareti ve tire içerebilir.',
+      nicknameInvalid:
+        'Rumuz yalnızca harf, boşluk, kesme işareti ve tire içerebilir. Türkçe harfler kullanılabilir; é, ñ, ä gibi başka alfabelerin harfleri kullanılamaz.',
       gradeInvalid: 'Sınıf olarak 8. sınıf seçilmeli.',
       usernameRequired: 'Kullanıcı adı yazılmalı.',
       usernameInvalid: 'Kullanıcı adı 3-30 karakter olmalı; yalnızca küçük harf (ç, ş gibi harfler olmadan), rakam, nokta, tire ve alt çizgi.',
@@ -181,6 +205,75 @@ export const tr = {
     intro: 'Telafi planın bu ünitelerden oluşacak.',
     emptyTitle: 'Üniteler henüz eklenmedi',
     emptyMessage: 'Ünite listesi hazır olunca burada görünecek. Daha sonra tekrar bakabilirsin.',
+    ebaUnit: "EBA'da üniteyi aç",
+    ebaStart: (title: string) => `Buradan başla: ${title}`,
+    /** Yalnızca ekran okuyucu: tekrar eden bağlantı adlarını üniteyle ayırır ve yeni sekmeyi bildirir. */
+    linkContext: (unit: string) => `(${unit}, yeni sekmede açılır)`,
+  },
+
+  studentQuestions: {
+    title: 'Sorularım',
+    intro: 'Takıldığın sorunun fotoğrafını gönder. Gönüllün adım adım cevaplayacak.',
+    formTitle: 'Yeni soru',
+    photo: 'Sorunun fotoğrafı',
+    photoHelp: 'JPEG, PNG ya da WebP. Gönderirken küçültülür; fotoğrafın konum bilgisi silinir.',
+    privacyHint: 'Fotoğrafta yüzün, adın veya okul bilgin görünmesin.',
+    note: 'Kısa not',
+    noteHelp: 'Örneğin hangi adımda takıldığın. En çok 500 karakter.',
+    submit: 'Soruyu gönder',
+    sending: 'Gönderiliyor',
+    sent: 'Sorun gönderildi. Cevap gelince burada göreceksin.',
+    listTitle: 'Gönderdiğin sorular',
+    emptyTitle: 'Henüz soru göndermedin',
+    emptyMessage: 'Gönderdiğin sorular ve cevapları burada görünecek.',
+    errors: {
+      photoRequired: 'Bir fotoğraf seçmelisin.',
+      photoTooLarge: 'Fotoğraf çok büyük. Başka bir fotoğraf seçebilirsin.',
+      photoUnreadable: 'Bu fotoğraf açılamadı. Başka bir fotoğraf seçebilirsin.',
+      photoType: 'Yalnızca JPEG, PNG ya da WebP fotoğraf gönderilebilir.',
+      noteTooLong: 'Not en çok 500 karakter olabilir.',
+      unavailable: 'Soru şu anda gönderilemiyor. Biraz sonra tekrar deneyebilirsin.',
+    },
+  },
+
+  /** Soru kartı: öğrenci, veli ve gönüllü sayfalarında ortak. */
+  questionCard: {
+    photoAlt: 'Sorunun fotoğrafı',
+    photoMissing: 'Fotoğraf şu anda gösterilemiyor.',
+    sentAt: (date: string) => `Gönderildi: ${date}`,
+    status: { bekliyor: 'Cevap bekliyor', cevaplandi: 'Cevaplandı' },
+    answerTitle: 'Gönüllünün cevabı',
+    /** Cevabı yazan gönüllünün hesabı silinmiş (answers.tutor_id null). */
+    formerTutor: 'Gönüllü (artık aktif değil)',
+    ownAnswer: 'Senin cevabın',
+    otherTutor: 'Başka bir gönüllünün cevabı',
+  },
+
+  tutorQuestions: {
+    title: 'Sorular',
+    intro: 'Sana atanmış öğrencilerin gönderdiği sorular. En yenisi en üstte.',
+    homeLink: 'Öğrencilerin sorularını gör',
+    emptyTitle: 'Henüz soru yok',
+    emptyMessage: 'Sana atanmış öğrenciler soru gönderince burada görünecek.',
+    answer: 'Cevabın',
+    reminder: 'Sadece cevabı değil, çözüm adımlarını yaz.',
+    submit: 'Cevabı gönder',
+    sending: 'Gönderiliyor',
+    sent: 'Cevabın gönderildi.',
+    errors: {
+      answerRequired: 'Cevap boş olamaz.',
+      answerTooLong: 'Cevap en çok 5000 karakter olabilir.',
+      notAllowed: 'Bu soruya cevap yazamazsın.',
+      unavailable: 'Cevap şu anda gönderilemiyor. Biraz sonra tekrar deneyebilirsin.',
+    },
+  },
+
+  guardianQuestions: {
+    title: 'Çocuklarının soruları',
+    intro: 'Çocuklarının gönderdiği sorular ve gönüllülerin cevapları. Bu sayfada değişiklik yapılamaz.',
+    childLabel: (nickname: string) => `Öğrenci: ${nickname}`,
+    emptyTitle: 'Henüz soru yok',
+    emptyMessage: 'Çocukların soru gönderince sorular ve cevaplar burada görünecek.',
   },
 
   /**

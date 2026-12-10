@@ -4,10 +4,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(10);
 
--- Veli kaydı: profil 'aktif' olarak oluşur.
+-- Veli kaydı: profil 'aktif' olarak oluşur. Onay metni sürümü zorunludur (onay kayıtları 08_onaylar.sql'de).
 select lives_ok($$
   insert into auth.users (id, email, raw_user_meta_data) values
-    ('a0000000-0000-0000-0000-000000000001', 'yeni-veli@example.com', '{"role":"veli","display_name":"Yeni Veli"}')
+    ('a0000000-0000-0000-0000-000000000001', 'yeni-veli@example.com', '{"role":"veli","display_name":"Yeni Veli","consent_version":"2026-12-taslak"}')
 $$, 'veli kayıt olabilir');
 select is((select role || '/' || status || '/' || display_name from public.profiles
            where id = 'a0000000-0000-0000-0000-000000000001'),
