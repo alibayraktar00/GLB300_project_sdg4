@@ -1,13 +1,19 @@
 import { tr } from '@/strings/tr';
 
 /**
- * Soru fotoğrafı ve notu doğrulaması (saf yardımcılar). Aynı sınırlar veritabanında da vardır
- * (supabase/migrations/20261213000000_questions.sql: kova en çok 5 MB ve yalnızca JPEG/PNG/WebP, not en çok 500
- * karakter); birini değiştirirken ötekini de değiştirin. Kova yalnızca bildirilen türe bakar; burada dosyanın ilk
- * baytları da denetlenir, uzantısı değiştirilmiş başka bir dosya kabul edilmez.
+ * Soru fotoğrafı ve notu doğrulaması (saf yardımcılar), sunucudaki ikinci savunma hattı. Tarayıcı fotoğrafı zaten
+ * en çok 1600 px'lik EXIF'siz bir JPEG'e çevirir (src/lib/photo-reencode.ts); bu denetimler formu atlayan isteklere
+ * karşıdır. Kova da yalnızca JPEG/PNG/WebP kabul eder (supabase/migrations/20261213000000_questions.sql, en çok
+ * 5 MB); uygulamanın sınırı daha düşüktür. Not sınırı (500 karakter) veritabanındakiyle aynıdır. Kova yalnızca
+ * bildirilen türe bakar; burada dosyanın ilk baytları da denetlenir, uzantısı değiştirilmiş başka bir dosya kabul
+ * edilmez.
  */
 
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+/**
+ * Sunucunun kabul ettiği en büyük fotoğraf. Server Action istek sınırı 4 MB'dir (next.config.ts); not ve
+ * multipart payı için yer bırakılır. Yeniden kodlanmış bir fotoğraf genellikle 1 MB'ın altındadır.
+ */
+export const MAX_PHOTO_BYTES = 3.5 * 1024 * 1024;
 export const MAX_NOTE_LENGTH = 500;
 
 export const PHOTO_TYPES = {

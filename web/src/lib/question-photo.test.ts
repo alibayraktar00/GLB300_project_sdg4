@@ -32,7 +32,8 @@ describe('soru fotoğrafı denetimi', () => {
     });
   });
 
-  it('5 MB tam sınırdır; bir bayt fazlası reddedilir', async () => {
+  it('3,5 MB tam sınırdır; bir bayt fazlası reddedilir', async () => {
+    expect(MAX_PHOTO_BYTES).toBe(3.5 * 1024 * 1024);
     await expect(checkPhoto(file(JPEG, 'image/jpeg', MAX_PHOTO_BYTES))).resolves.toMatchObject({ ok: true });
     await expect(checkPhoto(file(JPEG, 'image/jpeg', MAX_PHOTO_BYTES + 1))).resolves.toEqual({
       ok: false,

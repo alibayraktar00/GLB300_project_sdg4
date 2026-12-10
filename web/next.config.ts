@@ -13,10 +13,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Üretimde kaynak haritası (source map) tarayıcıya verilmez.
   productionBrowserSourceMaps: false,
-  // Soru fotoğrafı Server Action ile yüklenir: en çok 5 MB fotoğraf + not + multipart payı
-  // (src/lib/question-photo.ts, MAX_PHOTO_BYTES). Varsayılan sınır 1 MB'dir.
+  // Soru fotoğrafı Server Action ile yüklenir. Tarayıcı onu en çok 1600 px'lik JPEG'e çevirir
+  // (src/lib/photo-reencode.ts); sunucu en çok 3,5 MB kabul eder (src/lib/question-photo.ts). 4 MB, Vercel'in
+  // 4,5 MB istek sınırının altındadır. Varsayılan sınır 1 MB'dir.
   experimental: {
-    serverActions: { bodySizeLimit: '6mb' },
+    serverActions: { bodySizeLimit: '4mb' },
   },
   // cacheComponents ve PPR bilerek AÇILMAZ: nonce'lu CSP ile uyumsuzlar (plan 3.2).
 

@@ -84,6 +84,9 @@ Gönüllü kayıt sayfası henüz yok. Şimdilik `tutors` tablosunda yalnızca t
 Soru, mesaj ve ders tabloları **henüz yok**. Bunlar eklendiğinde bu belge de güncellenmeli: fotoğraflı sorular ve
 mesajlar, çocuk hakkında en çok bilgi taşıyacak veriler olacak.
 
+Soru fotoğraflarının içindeki bilgiler (EXIF), konum (GPS) dahil, yüklemeden önce tarayıcıda silinir: fotoğraf en
+çok 1600 px'lik bir JPEG olarak yeniden üretilir (`web/src/lib/photo-reencode.ts`); sunucuya özgün dosya gitmez.
+
 ### Tarayıcıda ve sunucu loglarında
 
 - **Çerezler:** oturum çerezleri (Supabase oturumu) ve "Bu cihazda oturumum açık kalsın" tercihi. Kutu

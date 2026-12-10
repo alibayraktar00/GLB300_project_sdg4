@@ -216,7 +216,7 @@ export const tr = {
     intro: 'Takıldığın sorunun fotoğrafını gönder. Gönüllün adım adım cevaplayacak.',
     formTitle: 'Yeni soru',
     photo: 'Sorunun fotoğrafı',
-    photoHelp: 'JPEG, PNG ya da WebP; en çok 5 MB.',
+    photoHelp: 'JPEG, PNG ya da WebP. Gönderirken küçültülür; fotoğrafın konum bilgisi silinir.',
     privacyHint: 'Fotoğrafta yüzün, adın veya okul bilgin görünmesin.',
     note: 'Kısa not',
     noteHelp: 'Örneğin hangi adımda takıldığın. En çok 500 karakter.',
@@ -233,7 +233,8 @@ export const tr = {
     answerTitle: 'Gönüllünün cevabı',
     errors: {
       photoRequired: 'Bir fotoğraf seçmelisin.',
-      photoTooLarge: 'Fotoğraf en çok 5 MB olabilir. Daha küçük bir fotoğraf seçebilirsin.',
+      photoTooLarge: 'Fotoğraf çok büyük. Başka bir fotoğraf seçebilirsin.',
+      photoUnreadable: 'Bu fotoğraf açılamadı. Başka bir fotoğraf seçebilirsin.',
       photoType: 'Yalnızca JPEG, PNG ya da WebP fotoğraf gönderilebilir.',
       noteTooLong: 'Not en çok 500 karakter olabilir.',
       unavailable: 'Soru şu anda gönderilemiyor. Biraz sonra tekrar deneyebilirsin.',

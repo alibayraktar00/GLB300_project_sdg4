@@ -6,6 +6,7 @@ import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { cx } from '@/lib/cx';
+import { reencodePhoto } from '@/lib/photo-reencode';
 import { MAX_NOTE_LENGTH, PHOTO_ACCEPT } from '@/lib/question-photo';
 import { tr } from '@/strings/tr';
 
@@ -21,9 +22,26 @@ function FieldError({ id, children }: { id: string; children: string }) {
   );
 }
 
+/**
+ * Fotoğrafı tarayıcıda yeniden kodlar (EXIF ve konum bilgisi silinir, en çok 1600 px JPEG), sonra sunucu eylemini
+ * çağırır. Fotoğraf açılamazsa özgün dosya gönderilmez, alanın altında hata gösterilir. Fotoğraf seçilmemişse
+ * form olduğu gibi gider; "fotoğraf seç" hatasını sunucu verir.
+ */
+export async function prepareAndSend(previous: SendQuestionState, formData: FormData): Promise<SendQuestionState> {
+  const photo = formData.get('photo');
+  if (photo instanceof Blob && photo.size > 0) {
+    try {
+      formData.set('photo', await reencodePhoto(photo));
+    } catch {
+      return { fieldErrors: { photo: tr.studentQuestions.errors.photoUnreadable } };
+    }
+  }
+  return sendQuestion(previous, formData);
+}
+
 /** Soru gönderme formu: fotoğraf (zorunlu), gizlilik uyarısı ve kısa not (isteğe bağlı). */
 export function QuestionForm() {
-  const [state, formAction, pending] = useActionState(sendQuestion, null as SendQuestionState);
+  const [state, formAction, pending] = useActionState(prepareAndSend, null as SendQuestionState);
   const id = useId();
   const text = tr.studentQuestions;
   const errors = state?.fieldErrors ?? {};
