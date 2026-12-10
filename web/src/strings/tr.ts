@@ -29,7 +29,6 @@ export const tr = {
     ],
     safetyTitle: 'Güvenli ve ücretsiz',
     safety: [
-      { icon: 'check_circle', title: 'Onaylı gönüllüler', text: 'Gönüllüler üniversite öğrencisidir. Başvurular yönetici tarafından incelenir.' },
       { icon: 'check_circle', title: 'Güvenli iletişim', text: 'Tüm yazışmalar platform üzerinden yapılır. Görüntülü dersler için Google Meet veya Zoom bağlantıları kullanılabilir. Telefon numarası ve sosyal medya hesapları paylaşılmaz.' },
       { icon: 'family_restroom', title: 'Velinin gözü üzerinde', text: 'Veli soruları, cevapları ve ders geçmişini görür; derse istediği an katılabilir.' },
       { icon: 'volunteer_activism', title: 'Ücretsiz, reklamsız', text: 'Platform ücretsizdir. Reklam ve izleme yoktur.' },
