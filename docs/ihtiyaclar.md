@@ -42,16 +42,21 @@ testlerinden gelenler. Durumlar, kodun 10 Aralık 2026 tarihindeki hâline göre
    ya da günlük hedef üretilmiyor.
 5. Kod yok.
 6. Öğrenci `/ogrenci/sorular` sayfasından fotoğrafla soru gönderir ve sorularını, durumlarını ve cevapları görür.
+   Atanmış gönüllü `/gonullu/sorular` sayfasında soruları görür ve adım adım cevap yazar (panodan açılır); cevap
+   eklenince soru "Cevaplandı" olur. Veli `/veli/sorular` sayfasında çocuklarının sorularını ve cevaplarını okur.
    Veritabanı: `tutor_assignments`, `questions`, `answers` tabloları ve gizli `soru-fotograflari` kovası
-   (`20261213000000_questions.sql`, testi `09_sorular.sql`). Eksik olanlar: gönüllünün cevap yazacağı ekran, velinin
-   soruları göreceği `/veli/sorular` sayfası ve atamaları yapacak yönetici ekranı (şimdilik yalnızca seed'de bir atama var).
+   (`20261213000000_questions.sql`, testleri `09_sorular.sql` ve `10_cevap_gonullu_silinince.sql`). Eksik olanlar:
+   atamaları yapacak yönetici ekranı (şimdilik yalnızca seed'de bir atama var), gönüllünün sorunun hangi öğrenciden
+   geldiğini görmesi (rumuz gösterilmiyor) ve cevap gelince bildirim (bkz. 18).
 7. Ders planlama ve ders bağlantısı yok. `/veli/dersler` sayfası şimdilik yalnızca boş durumu ve açıklamaları
    gösteriyor (bkz. 14, 15).
 8. Mesajlar: mesajlaşma henüz yok, bu yüzden mesaj filtresi de yok. Benzer bir kural yalnızca ad alanları için yazıldı:
    gönüllünün adında rakam ve `@` kullanılamaz (`web/src/lib/volunteer.ts`). Ancak gönüllü kayıt sayfası henüz
    olmadığı için bu kural uygulamada çalışmıyor. Gönüllüler için kural
    [gönüllü rehberinin 6. bölümünde](gonullu-rehberi.md#6-child-safety-and-communication-rules) yazıyor: telefon
-   numarası, sosyal medya hesabı ve kişisel iletişim bilgisi paylaşılmaz.
+   numarası, sosyal medya hesabı ve kişisel iletişim bilgisi paylaşılmaz. Soru notları ve gönüllü cevapları da
+   serbest metindir ve bugün denetlenmiyor; Hafta 6'da yazılacak filtre bunlara da uygulanmalı
+   ([kişisel veriler belgesi](kvkk-veri.md), "Serbest metin riski").
    Ekranlar: tasarım belirteçlerinin kontrastı, 320 px genişlik, %200–%400 yazı boyutu, klavyeyle gezinme ve 4 tema e2e
    testlerle denetleniyor. axe (WCAG A/AA) testleri yalnızca giriş öncesi sayfalarda çalışıyor (ana sayfa, giriş,
    veli kaydı, 404, gizlilik, çerezler). Giriş yaptıktan sonra açılan sayfalar (veli paneli, çocuk ekleme, dersler,
@@ -61,8 +66,8 @@ testlerinden gelenler. Durumlar, kodun 10 Aralık 2026 tarihindeki hâline göre
     söylüyor ([1. bölüm](gonullu-rehberi.md#1-before-starting-the-first-session),
     [4. bölüm](gonullu-rehberi.md#4-online-sessions-google-meet--zoom)). Ancak ders planlama olmadığı için uygulama
     bunu henüz zorunlu tutmuyor.
-11. Mesajlaşma henüz yok. Açılış sayfası velinin soruları ve cevapları görebileceğini söylüyor; bu özellik
-    yapılınca metin ile kod uyumlu olmalı.
+11. Mesajlaşma henüz yok. Açılış sayfası velinin soruları ve cevapları görebileceğini söylüyor; bu artık doğru:
+    veli `/veli/sorular` sayfasında çocuklarının sorularını ve gönüllü cevaplarını okur (bkz. 6).
 12. Playwright testleri Pixel 7 ve iPhone 15 üzerinde de çalışıyor. Düzen telefona göre yazıldı, geniş ekranlar
     için container query ile genişliyor.
 13. [Gönüllü rehberinin](gonullu-rehberi.md) 1. bölümünde yazıyor ("Before Starting the First Session": konuyu
@@ -73,4 +78,4 @@ testlerinden gelenler. Durumlar, kodun 10 Aralık 2026 tarihindeki hâline göre
 16. Açılış sayfasında, "Güvenli ve ücretsiz" bölümündeki "Gönüllüler nasıl seçilir?" kartında gösteriliyor; testi var.
 17. Çocuk ekleme formunda kullanıcı adı ve şifre yardım metinleri ile "Çocuk nasıl giriş yapar?" açıklaması var;
     testi var.
-18. Kod yok: bildirimler ve cevaplar henüz yapılmadı.
+18. Cevaplar yapıldı (bkz. 6), bildirim yok: veli cevabı ancak `/veli/sorular` sayfasını açınca görür.

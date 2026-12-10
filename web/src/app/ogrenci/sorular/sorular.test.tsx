@@ -18,6 +18,7 @@ vi.mock('@/server/supabase', () => ({
 vi.mock('./actions', () => ({ sendQuestion: vi.fn() }));
 
 const text = tr.studentQuestions;
+const card = tr.questionCard;
 
 function respond(result: { data: unknown; error: unknown }) {
   query.select.mockReturnValue(query);
@@ -33,6 +34,7 @@ async function renderPage() {
 
 const WAITING = {
   id: 'q2',
+  student_id: 'ogr-1',
   photo_path: 'ogr-1/b.jpg',
   note: 'Üslü ifadeler, 3. soru',
   status: 'bekliyor',
@@ -41,11 +43,15 @@ const WAITING = {
 };
 const ANSWERED = {
   id: 'q1',
+  student_id: 'ogr-1',
   photo_path: 'ogr-1/a.png',
   note: null,
   status: 'cevaplandi',
   created_at: '2026-12-09T08:00:00Z',
-  answers: [{ id: 'a1', body: 'Önce tabanları eşitleyelim.', created_at: '2026-12-09T09:00:00Z' }],
+  answers: [
+    { id: 'a1', body: 'Önce tabanları eşitleyelim.', created_at: '2026-12-09T09:00:00Z', tutor_id: 'gon-1' },
+    { id: 'a2', body: 'Sonra üsleri topla.', created_at: '2026-12-09T09:10:00Z', tutor_id: null },
+  ],
 };
 
 beforeEach(() => {
@@ -65,7 +71,7 @@ describe('Öğrencinin soruları (/ogrenci/sorular)', () => {
     await renderPage();
     expect(requireRole).toHaveBeenCalledWith('ogrenci');
     expect(from).toHaveBeenCalledWith('questions');
-    expect(query.select).toHaveBeenCalledWith('id, photo_path, note, status, created_at, answers (id, body, created_at)');
+    expect(query.select).toHaveBeenCalledWith('id, student_id, photo_path, note, status, created_at, answers (id, body, created_at, tutor_id)');
     expect(query.eq).toHaveBeenCalledWith('student_id', 'ogr-1');
     expect(query.order).toHaveBeenCalledWith('created_at', { ascending: false });
     expect(createSignedUrls).not.toHaveBeenCalled();
@@ -108,21 +114,26 @@ describe('Öğrencinin soruları (/ogrenci/sorular)', () => {
     expect(items).toHaveLength(2);
     const [waiting, answered] = items as [HTMLElement, HTMLElement];
 
-    expect(waiting).toHaveTextContent(text.status.bekliyor);
+    expect(waiting).toHaveTextContent(card.status.bekliyor);
     expect(waiting).toHaveTextContent('Üslü ifadeler, 3. soru');
     expect(waiting).toHaveTextContent(/Gönderildi: 10 Ara 2026 14:05/);
-    expect(within(waiting).getByRole('img', { name: text.photoAlt })).toHaveAttribute(
+    expect(within(waiting).getByRole('img', { name: card.photoAlt })).toHaveAttribute(
       'src',
       'https://ornek.supabase.co/storage/v1/object/sign/b?token=1',
     );
-    expect(within(waiting).queryByRole('heading', { name: text.answerTitle })).toBeNull();
+    expect(within(waiting).queryByRole('heading', { name: card.answerTitle })).toBeNull();
 
-    expect(answered).toHaveTextContent(text.status.cevaplandi);
-    expect(within(answered).getByRole('heading', { level: 3, name: text.answerTitle })).toBeInTheDocument();
+    expect(answered).toHaveTextContent(card.status.cevaplandi);
     expect(answered).toHaveTextContent('Önce tabanları eşitleyelim.');
+    // Hesabı silinmiş gönüllünün cevabı kalır, yazarı "artık aktif değil" diye gösterilir.
+    expect(within(answered).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      card.answerTitle,
+      'Gönüllü (artık aktif değil)',
+    ]);
+    expect(answered).toHaveTextContent('Sonra üsleri topla.');
     // İmzalı adres üretilemezse kırık resim yerine açıklama gösterilir.
     expect(within(answered).queryByRole('img')).toBeNull();
-    expect(answered).toHaveTextContent(text.photoMissing);
+    expect(answered).toHaveTextContent(card.photoMissing);
   });
 
   it('menüde Sorular bağlantısı seçili görünür', async () => {

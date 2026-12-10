@@ -1,4 +1,4 @@
-/* Öğrencinin soruları: üstte gönderme formu, altta gönderilmiş sorular (durum, fotoğraf, not, cevap). */
+/* Soru sayfaları (öğrenci, veli, gönüllü): sayfa düzeni, soru kartı ve formlar (soru gönderme, cevap yazma). */
 .page {
   display: flex;
   flex-direction: column;
@@ -12,7 +12,7 @@
 }
 
 .sectionTitle {
-  composes: titleLg from '../../../styles/text.module.css';
+  composes: titleLg from '../../styles/text.module.css';
   margin: 0;
 }
 
@@ -31,16 +31,16 @@
 }
 
 .label {
-  composes: titleSm from '../../../styles/text.module.css';
+  composes: titleSm from '../../styles/text.module.css';
 }
 
 .optional {
-  composes: bodySm from '../../../styles/text.module.css';
+  composes: bodySm from '../../styles/text.module.css';
   color: var(--color-on-surface-variant);
 }
 
 .input {
-  composes: bodyLg from '../../../styles/text.module.css';
+  composes: bodyLg from '../../styles/text.module.css';
   inline-size: 100%;
   min-block-size: var(--tap-primary);
   padding: var(--space-md) var(--space-lg);
@@ -60,13 +60,13 @@
 }
 
 .help {
-  composes: bodySm from '../../../styles/text.module.css';
+  composes: bodySm from '../../styles/text.module.css';
   margin: 0;
   color: var(--color-on-surface-variant);
 }
 
 .error {
-  composes: bodyMd from '../../../styles/text.module.css';
+  composes: bodyMd from '../../styles/text.module.css';
   display: flex;
   gap: var(--space-xs);
   align-items: flex-start;
@@ -96,7 +96,7 @@
 }
 
 .meta {
-  composes: bodyMd from '../../../styles/text.module.css';
+  composes: bodyMd from '../../styles/text.module.css';
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-sm) var(--space-md);
@@ -107,7 +107,7 @@
 /* Durum: renk tek başına anlam taşımaz, metin her zaman yazar. */
 .waiting,
 .answered {
-  composes: labelLg from '../../../styles/text.module.css';
+  composes: labelLg from '../../styles/text.module.css';
   padding-inline: var(--space-sm);
   border-radius: var(--radius-md);
 }
@@ -132,7 +132,7 @@
 }
 
 .note {
-  composes: bodyLg from '../../../styles/text.module.css';
+  composes: bodyLg from '../../styles/text.module.css';
   margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -147,6 +147,18 @@
 }
 
 .answerTitle {
-  composes: titleSm from '../../../styles/text.module.css';
+  composes: titleSm from '../../styles/text.module.css';
   margin: 0;
+}
+
+.byline {
+  composes: bodyMd from '../../styles/text.module.css';
+  margin: 0;
+  color: var(--color-on-surface-variant);
+}
+
+/* Kartın altındaki cevap formu, cevaplardan ince bir çizgiyle ayrılır. */
+.cardForm {
+  padding-block-start: var(--space-md);
+  border-block-start: var(--line) solid var(--color-border-subtle);
 }

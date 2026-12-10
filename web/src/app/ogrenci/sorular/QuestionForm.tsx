@@ -4,23 +4,15 @@ import { useActionState, useId } from 'react';
 
 import { Banner } from '@/components/Banner';
 import { Button } from '@/components/Button';
-import { Icon } from '@/components/Icon';
 import { cx } from '@/lib/cx';
 import { reencodePhoto } from '@/lib/photo-reencode';
 import { MAX_NOTE_LENGTH, PHOTO_ACCEPT } from '@/lib/question-photo';
 import { tr } from '@/strings/tr';
 
-import { sendQuestion, type SendQuestionState } from './actions';
-import styles from './page.module.css';
+import { FieldError } from '@/features/questions/FieldError';
+import styles from '@/features/questions/questions.module.css';
 
-function FieldError({ id, children }: { id: string; children: string }) {
-  return (
-    <p id={id} className={styles.error}>
-      <Icon name="error" size="sm" />
-      <span>{children}</span>
-    </p>
-  );
-}
+import { sendQuestion, type SendQuestionState } from './actions';
 
 /**
  * Fotoğrafı tarayıcıda yeniden kodlar (EXIF ve konum bilgisi silinir, en çok 1600 px JPEG), sonra sunucu eylemini

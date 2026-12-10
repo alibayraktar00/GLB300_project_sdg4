@@ -226,11 +226,6 @@ export const tr = {
     listTitle: 'Gönderdiğin sorular',
     emptyTitle: 'Henüz soru göndermedin',
     emptyMessage: 'Gönderdiğin sorular ve cevapları burada görünecek.',
-    photoAlt: 'Gönderdiğin sorunun fotoğrafı',
-    photoMissing: 'Fotoğraf şu anda gösterilemiyor.',
-    sentAt: (date: string) => `Gönderildi: ${date}`,
-    status: { bekliyor: 'Cevap bekliyor', cevaplandi: 'Cevaplandı' },
-    answerTitle: 'Gönüllünün cevabı',
     errors: {
       photoRequired: 'Bir fotoğraf seçmelisin.',
       photoTooLarge: 'Fotoğraf çok büyük. Başka bir fotoğraf seçebilirsin.',
@@ -239,6 +234,46 @@ export const tr = {
       noteTooLong: 'Not en çok 500 karakter olabilir.',
       unavailable: 'Soru şu anda gönderilemiyor. Biraz sonra tekrar deneyebilirsin.',
     },
+  },
+
+  /** Soru kartı: öğrenci, veli ve gönüllü sayfalarında ortak. */
+  questionCard: {
+    photoAlt: 'Sorunun fotoğrafı',
+    photoMissing: 'Fotoğraf şu anda gösterilemiyor.',
+    sentAt: (date: string) => `Gönderildi: ${date}`,
+    status: { bekliyor: 'Cevap bekliyor', cevaplandi: 'Cevaplandı' },
+    answerTitle: 'Gönüllünün cevabı',
+    /** Cevabı yazan gönüllünün hesabı silinmiş (answers.tutor_id null). */
+    formerTutor: 'Gönüllü (artık aktif değil)',
+    ownAnswer: 'Senin cevabın',
+    otherTutor: 'Başka bir gönüllünün cevabı',
+  },
+
+  tutorQuestions: {
+    title: 'Sorular',
+    intro: 'Sana atanmış öğrencilerin gönderdiği sorular. En yenisi en üstte.',
+    homeLink: 'Öğrencilerin sorularını gör',
+    emptyTitle: 'Henüz soru yok',
+    emptyMessage: 'Sana atanmış öğrenciler soru gönderince burada görünecek.',
+    answer: 'Cevabın',
+    reminder: 'Sadece cevabı değil, çözüm adımlarını yaz.',
+    submit: 'Cevabı gönder',
+    sending: 'Gönderiliyor',
+    sent: 'Cevabın gönderildi.',
+    errors: {
+      answerRequired: 'Cevap boş olamaz.',
+      answerTooLong: 'Cevap en çok 5000 karakter olabilir.',
+      notAllowed: 'Bu soruya cevap yazamazsın.',
+      unavailable: 'Cevap şu anda gönderilemiyor. Biraz sonra tekrar deneyebilirsin.',
+    },
+  },
+
+  guardianQuestions: {
+    title: 'Çocuklarının soruları',
+    intro: 'Çocuklarının gönderdiği sorular ve gönüllülerin cevapları. Bu sayfada değişiklik yapılamaz.',
+    childLabel: (nickname: string) => `Öğrenci: ${nickname}`,
+    emptyTitle: 'Henüz soru yok',
+    emptyMessage: 'Çocukların soru gönderince sorular ve cevaplar burada görünecek.',
   },
 
   /**

@@ -16,7 +16,10 @@
 - **Who sees what (enforced by row-level security).** Each user sees only their own profile. An active parent also
   sees their own children's nickname, username and grade. A child's questions, photos, notes and answers are
   visible only to the child, their parent and an active volunteer assigned to that child; nobody else using the app
-  can see them. Assigned volunteers do not see the child's nickname or any other profile data. Photos sit in a
+  can see them (parents on `/veli/sorular`, read-only; volunteers on `/gonullu/sorular`, where they write answers).
+  Assigned volunteers do not see the child's nickname or any other profile data. The note and the answers are free
+  text that nothing checks yet for phone numbers or social media accounts (planned with the message filter, need #8,
+  Week 6). Photos sit in a
   private storage bucket and are shown only through signed links that expire after 120 seconds. Parents see their own consent records. Suspended or pending accounts see
   only their own profile (and a parent's own consent records). Clients cannot
   insert or delete rows, and cannot change role, status or the verification flag.
@@ -28,7 +31,8 @@
   dashboard; the database then removes the profile and the student or volunteer details, and a child's questions
   and answers. **Caution:** deleting a parent does *not* delete the children's accounts: the children's logins and
   nicknames stay behind. Photo files are never deleted automatically, not even with the account. Deleting a
-  volunteer also deletes every answer they wrote. Nobody can delete a question from the app.
+  volunteer keeps their answers: the answer's author becomes empty and the app shows it as "Gönüllü (artık aktif
+  değil)". Nobody can delete a question or an answer from the app.
 - **Fixed:** the nickname rule is now enforced by the database on every write to a student's profile, not only
   when the account is created. Parents' consents are now saved (`consents` table); the database refuses a parent
   sign-up or a child account without them.
@@ -42,7 +46,7 @@
 ---
 
 Bu belge, kodun 10 Aralık 2026 tarihindeki hâlini anlatır. Kaynaklar: `supabase/migrations/` içindeki
-migration'lar, `web/src/app/kayit/veli/actions.ts`, `web/src/app/ogrenci/sorular/`, `web/src/lib/photo-reencode.ts`
+migration'lar, `web/src/app/kayit/veli/actions.ts`, `web/src/app/{ogrenci,gonullu,veli}/sorular/`, `web/src/lib/photo-reencode.ts`
 ve `web/vercel.json`. Bu bir hukuk metni değildir. Velilere
 gösterilecek aydınlatma metni henüz yazılmadı (bkz. "Eksikler").
 
@@ -92,13 +96,19 @@ Gönüllü kayıt sayfası henüz yok. Şimdilik `tutors` tablosunda yalnızca t
 |-------|--------|-----|
 | Sorunun fotoğrafı | Storage, gizli `soru-fotograflari` kovası | Yüklemeden önce tarayıcıda yeniden kodlanır: en uzun kenarı en çok 1600 px olan bir JPEG (kalite 0,85). Fotoğrafın içindeki bilgilerin (EXIF) hepsi, konum (GPS), cihaz ve çekim tarihi dahil, bu sırada silinir (`web/src/lib/photo-reencode.ts`). Sunucuya özgün dosya gitmez; tarayıcı fotoğrafı açamazsa hiçbir şey gönderilmez. Sunucu ayrıca dosyanın gerçekten JPEG, PNG ya da WebP olduğunu (ilk baytlarından) ve en çok 3,5 MB olduğunu denetler |
 | Dosya yolu | `questions.photo_path` | `<öğrenci kimliği>/<rastgele ad>.jpg`. Özgün dosya adı (ör. `Elif okul.jpg`) saklanmaz |
-| Not | `questions.note` | İsteğe bağlı, en çok 500 karakter. Öğrencinin kendi yazdığı serbest metindir; içinde kişisel bilgi olup olmadığı denetlenmez |
+| Not | `questions.note` | İsteğe bağlı, en çok 500 karakter. Öğrencinin kendi yazdığı serbest metindir; içinde kişisel bilgi olup olmadığı denetlenmez (aşağıdaki not) |
 | Durum, gönderilme zamanı | `questions.status`, `created_at` | `bekliyor` ya da `cevaplandi`. Durumu yalnızca veritabanı değiştirir (cevap eklenince) |
-| Cevap | `answers.body`, `tutor_id`, `created_at` | Gönüllünün yazdığı cevap ve hangi gönüllünün yazdığı |
+| Cevap | `answers.body`, `tutor_id`, `created_at` | Gönüllünün `/gonullu/sorular` sayfasında yazdığı cevap (en çok 5000 karakter) ve hangi gönüllünün yazdığı. Gönüllünün hesabı silinince `tutor_id` boş olur, cevap kalır |
 | Gönüllü ataması | `tutor_assignments` | Hangi gönüllünün hangi öğrenciyle çalıştığı. Yalnızca sunucu tarafında (Supabase paneli ya da gizli anahtarla) yazılır; uygulamada atama ekranı henüz yok |
 
 Formda, fotoğraf alanının üstünde "Fotoğrafta yüzün, adın veya okul bilgin görünmesin." uyarısı var. Fotoğrafın
 içeriği (ör. defterde yazan bir ad) otomatik denetlenmez.
+
+**Serbest metin riski:** öğrencinin notu ve gönüllünün cevabı serbest metindir. Bugün içlerinde telefon numarası,
+sosyal medya hesabı ya da başka iletişim bilgisi olup olmadığını hiçbir şey denetlemiyor. Bu denetim, mesaj
+filtresiyle birlikte Hafta 6'da yapılacak: [ihtiyaç listesi, 8. ihtiyaç](ihtiyaclar.md) (mesajlarda telefon
+numarası ve sosyal medya hesabı paylaşılmaz). Filtre yalnızca mesajlara değil, soru notlarına ve cevaplara da
+uygulanmalı.
 
 ### Bilerek saklamadıklarımız
 
@@ -130,9 +140,9 @@ veritabanı başka birinin satırını vermez. Kurallar `supabase/tests/database
 
 | Kim | Ne görür | Ne değiştirebilir |
 |-----|----------|-------------------|
-| Veli | Kendi profili; aktifse kendi çocuklarının rumuzu, kullanıcı adı, sınıfı ve hesap durumu, soruları, fotoğrafları, notları ve cevapları; kendi onay kayıtları | Kendi adı (aktifse). Onay kayıtlarını değiştiremez ve silemez. Çocuğu adına soru gönderemez |
+| Veli | Kendi profili; aktifse kendi çocuklarının rumuzu, kullanıcı adı, sınıfı ve hesap durumu, soruları, fotoğrafları, notları ve cevapları (`/veli/sorular`, yalnızca okunur); kendi onay kayıtları | Kendi adı (aktifse). Onay kayıtlarını değiştiremez ve silemez. Çocuğu adına soru gönderemez |
 | Öğrenci (aktif) | Kendi profili ve kendi öğrenci kaydı (velisinin hesap numarası dahil; velinin adı ya da e-postası dahil değil); kendi soruları, fotoğrafları ve gelen cevaplar | Kendi rumuzu (rumuz kuralına uyması şartıyla). Yalnızca kendi adına soru gönderir ve yalnızca kendi klasörüne fotoğraf yükler |
-| Gönüllü (aktif) | Kendi profili ve üniversite kaydı; kendi atamaları; kendisine atanmış öğrencilerin soruları, fotoğrafları, notları ve cevapları | Kendi adı ve üniversitesi. Yalnızca kendisine atanmış öğrencinin sorusuna, kendi adına cevap yazar (cevap ekranı henüz yok) |
+| Gönüllü (aktif) | Kendi profili ve üniversite kaydı; kendi atamaları; kendisine atanmış öğrencilerin soruları, fotoğrafları, notları ve cevapları | Kendi adı ve üniversitesi. Yalnızca kendisine atanmış öğrencinin sorusuna, kendi adına cevap yazar (`/gonullu/sorular`). Cevabı sonradan değiştiremez ve silemez |
 | Beklemedeki ya da askıya alınmış hesap | Yalnızca kendi profili (gönüllü ise kendi üniversite kaydı, veli ise kendi onay kayıtları da) | Hiçbir şey |
 | Giriş yapmamış ziyaretçi | Hiçbir kişisel veri | Hiçbir şey |
 
@@ -183,8 +193,11 @@ Bir yönetici, Supabase panelinden (Authentication → Users) kullanıcıyı sil
   saklanmayacağı henüz kararlaştırılmadı (bkz. "Eksikler", madde 4).
 
 - Öğrenciyse soruları (`questions`) ve bu sorulara gelen cevaplar (`answers`)
-- Gönüllüyse atamaları (`tutor_assignments`) ve **yazdığı bütün cevaplar** (`answers`). Öğrenci o cevapları
-  kaybeder; soru yine `cevaplandi` görünür
+- Gönüllüyse atamaları (`tutor_assignments`). **Yazdığı cevaplar silinmez:** cevabın yazarı (`answers.tutor_id`)
+  boş olur (`on delete set null`, migration `20261214000000_answers_keep_after_tutor_deleted.sql`, test
+  `10_cevap_gonullu_silinince.sql`). Öğrenci, velisi ve atanmış gönüllüler cevabı görmeye devam eder; uygulama
+  yazarı "Gönüllü (artık aktif değil)" olarak gösterir. Cevapta gönüllünün adı saklanmadığı için, hesap silinince
+  cevabı kimin yazdığı artık bilinmez. Böyle bir cevap yalnızca soruyla ya da öğrencinin hesabıyla birlikte silinir
 
 **Fotoğraflar silinmez.** Kovadaki dosyalar tablolara bağlı değildir: öğrencinin hesabı ya da sorusu silinse de
 fotoğraf dosyası `soru-fotograflari` kovasında kalır. Bugün fotoğrafı silmenin tek yolu, yöneticinin Supabase
