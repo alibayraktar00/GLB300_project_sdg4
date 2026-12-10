@@ -19,15 +19,17 @@
 - **Deletion.** Nobody can delete an account from the app. An administrator can delete the user in the Supabase
   dashboard; the database then removes the profile and the student or volunteer details. **Caution:** deleting a
   parent does *not* delete the children's accounts: the children's logins and nicknames stay behind.
+- **Fixed:** the nickname rule is now enforced by the database on every write to a student's profile, not only
+  when the account is created.
 - **Missing before going live:** a deletion request flow (one that also deletes the children's accounts), a record
   of the parent's consent (the app requires it, but nothing is saved), a privacy notice (the page is a placeholder), retention periods, a way for people to
-  request a copy of their data, a check on nickname changes, a legal basis for the transfer abroad, and a plan for
+  request a copy of their data, a legal basis for the transfer abroad, and a plan for
   storing volunteers' student ID documents.
 
 ---
 
-Bu belge, kodun 10 Aralık 2026 tarihindeki hâlini anlatır. Kaynaklar: `supabase/migrations/` içindeki dört
-migration, `web/src/app/kayit/veli/actions.ts` ve `web/vercel.json`. Bu bir hukuk metni değildir. Velilere
+Bu belge, kodun 10 Aralık 2026 tarihindeki hâlini anlatır. Kaynaklar: `supabase/migrations/` içindeki
+migration'lar, `web/src/app/kayit/veli/actions.ts` ve `web/vercel.json`. Bu bir hukuk metni değildir. Velilere
 gösterilecek aydınlatma metni henüz yazılmadı (bkz. "Eksikler").
 
 ## 1. Ne saklıyoruz
@@ -45,7 +47,7 @@ gösterilecek aydınlatma metni henüz yazılmadı (bkz. "Eksikler").
 
 | Bilgi | Nerede | Not |
 |-------|--------|-----|
-| Rumuz | `profiles.display_name` | Gerçek ad istenmez. Veritabanı yalnızca harf, boşluk, kesme işareti ve tire kabul eder, en çok 30 karakter; rakam, `@` ve bağlantı yazılamaz |
+| Rumuz | `profiles.display_name` | Gerçek ad istenmez. Veritabanı yalnızca harf, boşluk, kesme işareti ve tire kabul eder, en çok 30 karakter; rakam, `@` ve bağlantı yazılamaz. Kural hem hesap açılırken hem de sonraki her değişiklikte denetlenir |
 | Kullanıcı adı | `students.username` | Veli seçer (ör. `elif8`); 3–30 karakter, küçük harf, rakam, `.`, `_`, `-` |
 | Sınıf | `students.grade` | Her zaman 8 |
 | Velisi | `students.parent_id` | Velinin hesap numarası (UUID) |
@@ -98,7 +100,7 @@ veritabanı başka birinin satırını vermez. Kurallar `supabase/tests/database
 | Kim | Ne görür | Ne değiştirebilir |
 |-----|----------|-------------------|
 | Veli (aktif) | Kendi profili; kendi çocuklarının rumuzu, kullanıcı adı, sınıfı ve hesap durumu | Kendi adı |
-| Öğrenci (aktif) | Kendi profili ve kendi öğrenci kaydı (velisinin hesap numarası dahil; velinin adı ya da e-postası dahil değil) | Kendi rumuzu (bkz. "Eksikler", madde 6) |
+| Öğrenci (aktif) | Kendi profili ve kendi öğrenci kaydı (velisinin hesap numarası dahil; velinin adı ya da e-postası dahil değil) | Kendi rumuzu (rumuz kuralına uyması şartıyla) |
 | Gönüllü (aktif) | Kendi profili ve üniversite kaydı | Kendi adı ve üniversitesi |
 | Beklemedeki ya da askıya alınmış hesap | Yalnızca kendi profili (gönüllü ise kendi üniversite kaydı da) | Hiçbir şey |
 | Giriş yapmamış ziyaretçi | Hiçbir kişisel veri | Hiçbir şey |
@@ -151,9 +153,11 @@ tarayıcıdaki çerezler ile localStorage.
    otomatik silinmiyor. Supabase Auth loglarının ve yedeklerin süresi de ayarlanmadı.
 5. **Bilgi ve kopya talebi:** KVKK'ya göre kişi, hakkında hangi verilerin tutulduğunu sorabilir. Bunun için bir
    yol (ekran ya da e-posta adresi ve sorumlu kişi) yok.
-6. **Rumuz kuralının sonradan da uygulanması:** rumuz kuralı (yalnızca harf) yalnızca hesap açılırken
-   denetleniyor. Veritabanı, giriş yapmış bir kullanıcının kendi `display_name` alanını değiştirmesine izin veriyor,
-   ve bu değişiklikte kural denetlenmiyor. Uygulamada bunu yapan bir ekran yok, ama kural tabloya da eklenmeli.
+6. ~~**Rumuz kuralının sonradan da uygulanması**~~ — **düzeltildi.** Rumuz kuralı artık `profiles` tablosunda bir
+   kısıt (`profiles_student_nickname_check`, migration `20261211000000_student_nickname_check.sql`). Öğrenci kendi
+   rumuzunu değiştirse de kurala uymayan bir ad kaydedilemez. Test: `supabase/tests/database/07_rumuz_kurali.sql`.
+   Kural yalnızca öğrenci profillerine uygulanır: veli ve gönüllü adları için veritabanında hâlâ yalnızca "boş
+   olamaz" kuralı var.
 7. **Yurt dışı aktarım:** veriler Frankfurt'ta tutulacağı için KVKK'nın yurt dışı aktarım kurallarına uygun bir
    hukuki dayanak gerekiyor. Supabase ve Vercel ile veri işleme sözleşmeleri de kontrol edilmeli. Bu konu hukuk
    açısından incelenmeli.
