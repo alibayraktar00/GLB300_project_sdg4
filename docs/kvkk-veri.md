@@ -7,11 +7,17 @@
   email address: the system uses a made-up `<username>@ogrenci.ornek.test` address that cannot receive mail.
   Volunteers: name, email, hashed password, university, and a "student ID verified" flag. Parents' consents
   (privacy notice, terms of use, and explicit consent for each child) are recorded with the text version and time. We store no health data,
-  no date of birth, no school, no phone number, no address, no national ID number and no photos. There are no
-  questions, messages or lessons tables yet.
+  no date of birth, no school, no phone number, no address and no national ID number. **Photo questions:** a
+  child can send a photo of a maths question with an optional note (max 500 characters). The browser re-encodes
+  the photo before upload (JPEG, longest side at most 1600 px), which removes all metadata, including GPS location;
+  the original file and its name never reach the server, and the photo is stored under a random file name. We also
+  store the question's status, the volunteers' answers, and which volunteer works with which child. There are no
+  messages or lessons tables yet.
 - **Who sees what (enforced by row-level security).** Each user sees only their own profile. An active parent also
-  sees their own children's nickname, username and grade. Children and volunteers see no one else's data.
-  Volunteers cannot see any child yet. Parents see their own consent records. Suspended or pending accounts see
+  sees their own children's nickname, username and grade. A child's questions, photos, notes and answers are
+  visible only to the child, their parent and an active volunteer assigned to that child; nobody else using the app
+  can see them. Assigned volunteers do not see the child's nickname or any other profile data. Photos sit in a
+  private storage bucket and are shown only through signed links that expire after 120 seconds. Parents see their own consent records. Suspended or pending accounts see
   only their own profile (and a parent's own consent records). Clients cannot
   insert or delete rows, and cannot change role, status or the verification flag.
 - **Where.** The plan is a Supabase project in Frankfurt (eu-central-1), and the web app's server functions run in
@@ -19,20 +25,25 @@
   repository: it must be checked in the Supabase dashboard. Frankfurt is outside Türkiye, so this is a
   cross-border transfer under KVKK.
 - **Deletion.** Nobody can delete an account from the app. An administrator can delete the user in the Supabase
-  dashboard; the database then removes the profile and the student or volunteer details. **Caution:** deleting a
-  parent does *not* delete the children's accounts: the children's logins and nicknames stay behind.
+  dashboard; the database then removes the profile and the student or volunteer details, and a child's questions
+  and answers. **Caution:** deleting a parent does *not* delete the children's accounts: the children's logins and
+  nicknames stay behind. Photo files are never deleted automatically, not even with the account. Deleting a
+  volunteer also deletes every answer they wrote. Nobody can delete a question from the app.
 - **Fixed:** the nickname rule is now enforced by the database on every write to a student's profile, not only
   when the account is created. Parents' consents are now saved (`consents` table); the database refuses a parent
   sign-up or a child account without them.
 - **Missing before going live:** a deletion request flow (one that also deletes the children's accounts), a way
   to withdraw consent, a privacy notice (the page is a placeholder, so the recorded text version is still a
   draft), retention periods, a way for people to request a copy of their data, a legal basis for the transfer
-  abroad, and a plan for storing volunteers' student ID documents.
+  abroad, a plan for storing volunteers' student ID documents, and deleting photos: if saving a question fails
+  after its photo was uploaded, the photo stays in storage with no question (planned for Week 6), and photos also
+  stay after an account is deleted.
 
 ---
 
 Bu belge, kodun 10 Aralık 2026 tarihindeki hâlini anlatır. Kaynaklar: `supabase/migrations/` içindeki
-migration'lar, `web/src/app/kayit/veli/actions.ts` ve `web/vercel.json`. Bu bir hukuk metni değildir. Velilere
+migration'lar, `web/src/app/kayit/veli/actions.ts`, `web/src/app/ogrenci/sorular/`, `web/src/lib/photo-reencode.ts`
+ve `web/vercel.json`. Bu bir hukuk metni değildir. Velilere
 gösterilecek aydınlatma metni henüz yazılmadı (bkz. "Eksikler").
 
 ## 1. Ne saklıyoruz
@@ -73,19 +84,32 @@ gösterilecek aydınlatma metni henüz yazılmadı (bkz. "Eksikler").
 
 Gönüllü kayıt sayfası henüz yok. Şimdilik `tutors` tablosunda yalnızca test verisi (`supabase/seed.sql`) var.
 
+### Fotoğraflı sorular
+
+Öğrenci, takıldığı matematik sorusunun fotoğrafını `/ogrenci/sorular` sayfasından gönderir.
+
+| Bilgi | Nerede | Not |
+|-------|--------|-----|
+| Sorunun fotoğrafı | Storage, gizli `soru-fotograflari` kovası | Yüklemeden önce tarayıcıda yeniden kodlanır: en uzun kenarı en çok 1600 px olan bir JPEG (kalite 0,85). Fotoğrafın içindeki bilgilerin (EXIF) hepsi, konum (GPS), cihaz ve çekim tarihi dahil, bu sırada silinir (`web/src/lib/photo-reencode.ts`). Sunucuya özgün dosya gitmez; tarayıcı fotoğrafı açamazsa hiçbir şey gönderilmez. Sunucu ayrıca dosyanın gerçekten JPEG, PNG ya da WebP olduğunu (ilk baytlarından) ve en çok 3,5 MB olduğunu denetler |
+| Dosya yolu | `questions.photo_path` | `<öğrenci kimliği>/<rastgele ad>.jpg`. Özgün dosya adı (ör. `Elif okul.jpg`) saklanmaz |
+| Not | `questions.note` | İsteğe bağlı, en çok 500 karakter. Öğrencinin kendi yazdığı serbest metindir; içinde kişisel bilgi olup olmadığı denetlenmez |
+| Durum, gönderilme zamanı | `questions.status`, `created_at` | `bekliyor` ya da `cevaplandi`. Durumu yalnızca veritabanı değiştirir (cevap eklenince) |
+| Cevap | `answers.body`, `tutor_id`, `created_at` | Gönüllünün yazdığı cevap ve hangi gönüllünün yazdığı |
+| Gönüllü ataması | `tutor_assignments` | Hangi gönüllünün hangi öğrenciyle çalıştığı. Yalnızca sunucu tarafında (Supabase paneli ya da gizli anahtarla) yazılır; uygulamada atama ekranı henüz yok |
+
+Formda, fotoğraf alanının üstünde "Fotoğrafta yüzün, adın veya okul bilgin görünmesin." uyarısı var. Fotoğrafın
+içeriği (ör. defterde yazan bir ad) otomatik denetlenmez.
+
 ### Bilerek saklamadıklarımız
 
 - Çocuğun gerçek adı ve soyadı (rumuz yeterli)
 - Sağlık bilgisi, engellilik bilgisi (hiçbir tabloda böyle bir alan yok)
 - Doğum tarihi, okul, adres, telefon numarası, T.C. kimlik numarası
-- Fotoğraf, ses kaydı
+- Ses kaydı
+- Soru fotoğrafının özgün dosyası, özgün dosya adı ve içindeki bilgiler (EXIF, konum dahil)
 - Çocuğun e-posta adresi
 
-Soru, mesaj ve ders tabloları **henüz yok**. Bunlar eklendiğinde bu belge de güncellenmeli: fotoğraflı sorular ve
-mesajlar, çocuk hakkında en çok bilgi taşıyacak veriler olacak.
-
-Soru fotoğraflarının içindeki bilgiler (EXIF), konum (GPS) dahil, yüklemeden önce tarayıcıda silinir: fotoğraf en
-çok 1600 px'lik bir JPEG olarak yeniden üretilir (`web/src/lib/photo-reencode.ts`); sunucuya özgün dosya gitmez.
+Mesaj ve ders tabloları **henüz yok**. Bunlar eklendiğinde bu belge de güncellenmeli.
 
 ### Tarayıcıda ve sunucu loglarında
 
@@ -106,18 +130,31 @@ veritabanı başka birinin satırını vermez. Kurallar `supabase/tests/database
 
 | Kim | Ne görür | Ne değiştirebilir |
 |-----|----------|-------------------|
-| Veli | Kendi profili; aktifse kendi çocuklarının rumuzu, kullanıcı adı, sınıfı ve hesap durumu; kendi onay kayıtları | Kendi adı (aktifse). Onay kayıtlarını değiştiremez ve silemez |
-| Öğrenci (aktif) | Kendi profili ve kendi öğrenci kaydı (velisinin hesap numarası dahil; velinin adı ya da e-postası dahil değil) | Kendi rumuzu (rumuz kuralına uyması şartıyla) |
-| Gönüllü (aktif) | Kendi profili ve üniversite kaydı | Kendi adı ve üniversitesi |
+| Veli | Kendi profili; aktifse kendi çocuklarının rumuzu, kullanıcı adı, sınıfı ve hesap durumu, soruları, fotoğrafları, notları ve cevapları; kendi onay kayıtları | Kendi adı (aktifse). Onay kayıtlarını değiştiremez ve silemez. Çocuğu adına soru gönderemez |
+| Öğrenci (aktif) | Kendi profili ve kendi öğrenci kaydı (velisinin hesap numarası dahil; velinin adı ya da e-postası dahil değil); kendi soruları, fotoğrafları ve gelen cevaplar | Kendi rumuzu (rumuz kuralına uyması şartıyla). Yalnızca kendi adına soru gönderir ve yalnızca kendi klasörüne fotoğraf yükler |
+| Gönüllü (aktif) | Kendi profili ve üniversite kaydı; kendi atamaları; kendisine atanmış öğrencilerin soruları, fotoğrafları, notları ve cevapları | Kendi adı ve üniversitesi. Yalnızca kendisine atanmış öğrencinin sorusuna, kendi adına cevap yazar (cevap ekranı henüz yok) |
 | Beklemedeki ya da askıya alınmış hesap | Yalnızca kendi profili (gönüllü ise kendi üniversite kaydı, veli ise kendi onay kayıtları da) | Hiçbir şey |
 | Giriş yapmamış ziyaretçi | Hiçbir kişisel veri | Hiçbir şey |
 
 Ayrıca:
 
 - Hiç kimse başka bir velinin, başka bir velinin çocuğunun ya da bir gönüllünün bilgilerini göremez.
-- **Gönüllüler bugün hiçbir çocuğun bilgisini göremez.** Eşleştirme henüz yok.
+- **Sorular ve fotoğraflar:** bir öğrencinin sorularını, fotoğraflarını, notlarını ve cevaplarını yalnızca
+  öğrencinin kendisi, velisi ve o öğrenciye atanmış **aktif** gönüllü görür. Başka bir veli, başka bir öğrenci,
+  atanmamış gönüllü, hesabı beklemede ya da askıda olan gönüllü (atanmış olsa bile) ve giriş yapmamış ziyaretçi
+  göremez (test: `supabase/tests/database/09_sorular.sql`).
+- **Gönüllü, öğrencinin profilini görmez:** atanmış gönüllü soruları görür ama öğrencinin rumuzunu, kullanıcı adını
+  ya da velisini göremez; soruda yalnızca öğrencinin hesap numarası (UUID) vardır.
+- **Fotoğraflar gizli bir kovadadır** (`soru-fotograflari`, herkese açık değil). Sayfa her açıldığında fotoğraf için
+  **120 saniye** geçerli, imzalı bir adres üretilir (`web/src/server/questions.ts`). Bu adres yalnızca yukarıdaki
+  kişilerin oturumuyla üretilebilir. Süre dolunca adres çalışmaz; ancak süresi içinde adresi eline geçiren biri
+  fotoğrafı açabilir ve tarayıcıya yüklenmiş fotoğraf tarayıcı önbelleğinde kalabilir.
+- Soruları, cevapları ve fotoğrafları uygulama üzerinden kimse değiştiremez ya da silemez. Atamaları yalnızca
+  sunucu tarafı yazar.
+- Supabase projesinin yöneticileri, panelden tüm tabloları ve fotoğrafları görebilir.
 - Kimse kendi rolünü, hesap durumunu ya da "belge doğrulandı" bilgisini değiştiremez.
-- Uygulama üzerinden satır eklenemez ve silinemez. Çocuk hesabı yalnızca `create_child_account` işleviyle açılır.
+- Uygulama üzerinden satır silinemez. Uygulamadan eklenebilen tek satırlar öğrencinin sorusu ve gönüllünün cevabıdır;
+  çocuk hesabı yalnızca `create_child_account` işleviyle açılır.
 - Onay kayıtlarını yalnızca veritabanı yazar: veli kaydında kayıt tetikleyicisi, çocuk hesabında
   `create_child_account`. Kimse uygulama üzerinden onay satırı ekleyemez, değiştiremez, silemez. Öğrenci ve
   gönüllü hiçbir onay kaydını göremez.
@@ -128,6 +165,7 @@ Ayrıca:
 - **Veritabanı ve giriş sistemi:** Supabase. Plana göre proje Frankfurt'ta (eu-central-1) açılacak
   (`docs/plan.md`, 3.1). Projenin gerçekte hangi bölgede açıldığı bu depoda kayıtlı değil; Supabase panelinden
   kontrol edilmeli.
+- **Soru fotoğrafları:** Supabase Storage, aynı projede (gizli `soru-fotograflari` kovası).
 - **Web uygulaması:** Vercel. Sunucu işlevleri Frankfurt'ta çalışır (`web/vercel.json`: `"regions": ["fra1"]`).
 - Frankfurt Türkiye dışında olduğu için bu, KVKK açısından **yurt dışına veri aktarımıdır** (bkz. "Eksikler").
 
@@ -144,9 +182,20 @@ Bir yönetici, Supabase panelinden (Authentication → Users) kullanıcıyı sil
   onayın verildiğinin kanıtı da silinir. Onay kayıtlarının hesap silindikten sonra bir süre saklanıp
   saklanmayacağı henüz kararlaştırılmadı (bkz. "Eksikler", madde 4).
 
+- Öğrenciyse soruları (`questions`) ve bu sorulara gelen cevaplar (`answers`)
+- Gönüllüyse atamaları (`tutor_assignments`) ve **yazdığı bütün cevaplar** (`answers`). Öğrenci o cevapları
+  kaybeder; soru yine `cevaplandi` görünür
+
+**Fotoğraflar silinmez.** Kovadaki dosyalar tablolara bağlı değildir: öğrencinin hesabı ya da sorusu silinse de
+fotoğraf dosyası `soru-fotograflari` kovasında kalır. Bugün fotoğrafı silmenin tek yolu, yöneticinin Supabase
+panelinden (Storage → `soru-fotograflari` → öğrencinin kimliğiyle adlanan klasör) dosyayı elle silmesidir.
+Uygulamada soru silme de yok: tek bir soruyu yalnızca yönetici panelden silebilir (cevapları da silinir; fotoğrafı
+ayrıca silinmelidir).
+
 **Dikkat:** Bir **veli** silindiğinde çocuklarının öğrenci kayıtları (`students`) silinir, ancak çocukların **giriş
 hesapları ve rumuzları** (`auth.users` ve `profiles`) **kalır**. Bu yüzden veli silinmeden önce çocuk hesaplarının
-her biri ayrıca silinmelidir.
+her biri ayrıca silinmelidir. Çocukların soruları ve cevapları veliyle birlikte silinir (öğrenci kaydına
+bağlıdırlar), fotoğrafları ise kalır.
 
 Bugün silinmeyen ya da süresi belirsiz olan başka kayıtlar da var: Supabase Auth logları, veritabanı yedekleri ve
 tarayıcıdaki çerezler ile localStorage.
@@ -191,5 +240,21 @@ tarayıcıdaki çerezler ile localStorage.
    açısından incelenmeli.
 8. **Gönüllü belgeleri:** öğrenci belgesi yükleme yapıldığında belgenin nerede tutulacağı, kimin göreceği ve
    doğrulandıktan sonra ne zaman silineceği önceden belirlenmeli.
-9. **Soru, mesaj ve ders verileri:** bu tablolar eklenince her biri için RLS kuralları, saklama süresi ve silme
-   davranışı yazılmalı, bu belge de güncellenmeli.
+9. **Soru, mesaj ve ders verileri:** sorular için RLS kuralları yazıldı ve test edildi (`09_sorular.sql`); saklama
+   süresi henüz yok (bkz. madde 4). Sorular ve fotoğraflar silme talebinin (madde 1) kapsamına girmeli. Mesaj ve
+   ders tabloları eklenince her biri için aynısı yapılmalı, bu belge de güncellenmeli.
+10. **Sahipsiz ve silinmeyen fotoğraflar** (Hafta 6 planı). Soru gönderilirken önce fotoğraf yüklenir, sonra soru
+    satırı yazılır. Satır yazılamazsa (ör. bağlantı kesilirse) fotoğraf kovada hiçbir soruya bağlı olmadan kalır;
+    öğrencinin silme yetkisi olmadığı için uygulama onu geri alamaz. Kimse göremez ama süresiz saklanır. Hesap ya da
+    soru silindiğinde de fotoğraf kalır (bölüm 4). Plan:
+    1. **Hemen geri alma:** öğrenciye, kendi klasöründeki ve **hiçbir soruya bağlı olmayan** bir dosyayı silme
+       yetkisi veren dar bir Storage kuralı. Soru satırı yazılamazsa sunucu eylemi fotoğrafı hemen siler
+       (`web/src/app/ogrenci/sorular/actions.ts`).
+    2. **Düzenli temizlik:** saatte bir çalışan bir Supabase Edge Function. Kovada, 1 saatten eski olup
+       `questions.photo_path` ile eşleşmeyen dosyaları Storage API ile siler; böylece 1. adımın kaçırdıkları ve
+       silinen hesap ya da soruların fotoğrafları da temizlenir. Dosyalar SQL ile `storage.objects`'ten silinmez
+       (dosyanın kendisi depoda kalır). Web uygulamasında gizli anahtar olmadığı kuralı korunur: gizli anahtar
+       yalnızca Edge Function'da bulunur.
+    3. **Testler:** 1. adımın kuralı için pgTAP (öğrenci soruya bağlı fotoğrafını ve başkasının fotoğrafını
+       silemez); sahipsiz dosyaları bulan sorgu için pgTAP; eylemin geri alma adımı için birim testi.
+    4. Temizlik yalnızca kaç dosya silindiğini loglar, dosya yollarını ya da öğrenci kimliklerini loglamaz.
