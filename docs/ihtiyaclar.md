@@ -13,7 +13,7 @@ testlerinden gelenler. Durumlar, kodun 10 Aralık 2026 tarihindeki hâline göre
 | 3 | Her rol yalnızca kendi verisini görür | Hafta 1 | Yapıldı |
 | 4 | Kaçırılan haftalardan küçük günlük hedefler çıkar | Hafta 1 | Planlandı |
 | 5 | Kötü günlerde 5 dakikalık seçenek | Hafta 1 | Planlandı |
-| 6 | Fotoğrafla soru gönderilir, adım adım cevap gelir | Hafta 1 | Planlandı |
+| 6 | Fotoğrafla soru gönderilir, adım adım cevap gelir | Hafta 1 | Kısmen |
 | 7 | Haftada bir 30–40 dakikalık Meet/Zoom dersi | Hafta 1 | Planlandı |
 | 8 | Mesajlarda telefon numarası ve sosyal medya hesabı paylaşılmaz; okunaklı ve erişilebilir ekranlar | Hafta 1 | Kısmen |
 | 9 | İyi günlerde günlük hedefler yaklaşık 1 saat sürer | Hafta 2 | Planlandı |
@@ -41,7 +41,10 @@ testlerinden gelenler. Durumlar, kodun 10 Aralık 2026 tarihindeki hâline göre
 4. `/ogrenci/plan` şimdilik yalnızca 8. sınıf matematik ünitelerini ve EBA bağlantılarını listeler. Kaçırılan haftalar
    ya da günlük hedef üretilmiyor.
 5. Kod yok.
-6. Kod yok: soru, fotoğraf yükleme ve cevap tabloları henüz oluşturulmadı.
+6. Öğrenci `/ogrenci/sorular` sayfasından fotoğrafla soru gönderir ve sorularını, durumlarını ve cevapları görür.
+   Veritabanı: `tutor_assignments`, `questions`, `answers` tabloları ve gizli `soru-fotograflari` kovası
+   (`20261213000000_questions.sql`, testi `09_sorular.sql`). Eksik olanlar: gönüllünün cevap yazacağı ekran, velinin
+   soruları göreceği `/veli/sorular` sayfası ve atamaları yapacak yönetici ekranı (şimdilik yalnızca seed'de bir atama var).
 7. Ders planlama ve ders bağlantısı yok. `/veli/dersler` sayfası şimdilik yalnızca boş durumu ve açıklamaları
    gösteriyor (bkz. 14, 15).
 8. Mesajlar: mesajlaşma henüz yok, bu yüzden mesaj filtresi de yok. Benzer bir kural yalnızca ad alanları için yazıldı:

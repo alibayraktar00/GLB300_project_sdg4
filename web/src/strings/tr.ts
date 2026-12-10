@@ -211,6 +211,35 @@ export const tr = {
     linkContext: (unit: string) => `(${unit}, yeni sekmede açılır)`,
   },
 
+  studentQuestions: {
+    title: 'Sorularım',
+    intro: 'Takıldığın sorunun fotoğrafını gönder. Gönüllün adım adım cevaplayacak.',
+    formTitle: 'Yeni soru',
+    photo: 'Sorunun fotoğrafı',
+    photoHelp: 'JPEG, PNG ya da WebP; en çok 5 MB.',
+    privacyHint: 'Fotoğrafta yüzün, adın veya okul bilgin görünmesin.',
+    note: 'Kısa not',
+    noteHelp: 'Örneğin hangi adımda takıldığın. En çok 500 karakter.',
+    submit: 'Soruyu gönder',
+    sending: 'Gönderiliyor',
+    sent: 'Sorun gönderildi. Cevap gelince burada göreceksin.',
+    listTitle: 'Gönderdiğin sorular',
+    emptyTitle: 'Henüz soru göndermedin',
+    emptyMessage: 'Gönderdiğin sorular ve cevapları burada görünecek.',
+    photoAlt: 'Gönderdiğin sorunun fotoğrafı',
+    photoMissing: 'Fotoğraf şu anda gösterilemiyor.',
+    sentAt: (date: string) => `Gönderildi: ${date}`,
+    status: { bekliyor: 'Cevap bekliyor', cevaplandi: 'Cevaplandı' },
+    answerTitle: 'Gönüllünün cevabı',
+    errors: {
+      photoRequired: 'Bir fotoğraf seçmelisin.',
+      photoTooLarge: 'Fotoğraf en çok 5 MB olabilir. Daha küçük bir fotoğraf seçebilirsin.',
+      photoType: 'Yalnızca JPEG, PNG ya da WebP fotoğraf gönderilebilir.',
+      noteTooLong: 'Not en çok 500 karakter olabilir.',
+      unavailable: 'Soru şu anda gönderilemiyor. Biraz sonra tekrar deneyebilirsin.',
+    },
+  },
+
   /**
    * Yasal metinler (hukuk belgesi docs/hukuk/acik-riza-veli.md §3). `legal` öneki: sağlık sözcüğü kuralının
    * bilinçli istisnasıdır; yalnızca velinin ayrı rıza ekranında gösterilir.

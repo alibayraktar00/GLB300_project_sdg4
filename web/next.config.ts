@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Üretimde kaynak haritası (source map) tarayıcıya verilmez.
   productionBrowserSourceMaps: false,
+  // Soru fotoğrafı Server Action ile yüklenir: en çok 5 MB fotoğraf + not + multipart payı
+  // (src/lib/question-photo.ts, MAX_PHOTO_BYTES). Varsayılan sınır 1 MB'dir.
+  experimental: {
+    serverActions: { bodySizeLimit: '6mb' },
+  },
   // cacheComponents ve PPR bilerek AÇILMAZ: nonce'lu CSP ile uyumsuzlar (plan 3.2).
 
   async headers() {
