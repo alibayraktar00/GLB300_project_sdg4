@@ -58,9 +58,9 @@ testlerinden gelenler. Durumlar, kodun 10 Aralık 2026 tarihindeki hâline göre
     yapılınca metin ile kod uyumlu olmalı.
 12. Playwright testleri Pixel 7 ve iPhone 15 üzerinde de çalışıyor. Düzen telefona göre yazıldı, geniş ekranlar
     için container query ile genişliyor.
-13. Gönüllü rehberinin 1. bölümünde yazıyor ("Before Starting the First Session": öğrencinin seviyesini ve
-    önceki bilgisini yokla; Hafta 3, `tutor_guidance_pinar.txt`). Uygulama bunu henüz istemiyor ya da denetlemiyor;
-    rehber de henüz bu depoda değil.
+13. [Gönüllü rehberinin](gonullu-rehberi.md) 1. bölümünde yazıyor ("Before Starting the First Session": konuyu
+    anlatmadan önce öğrencinin seviyesini öğren, neyi bildiğini ve nerede zorlandığını sor). Uygulama bunu henüz
+    istemiyor ya da denetlemiyor.
 14. Açılış sayfasında ("Nasıl çalışır" bölümü) ve `/veli/dersler` sayfasında gösteriliyor; testi var.
 15. `/veli/dersler` sayfasında gösteriliyor; testi var.
 16. Açılış sayfasında, "Güvenli ve ücretsiz" bölümündeki "Gönüllüler nasıl seçilir?" kartında gösteriliyor; testi var.
