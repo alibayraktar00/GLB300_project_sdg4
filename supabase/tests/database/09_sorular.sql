@@ -63,11 +63,14 @@ select is((select array_agg(name)::text from storage.objects where bucket_id = '
   '{22222222-2222-2222-2222-222222222222/soru1.jpg}', 'öğrenci yalnızca kendi fotoğraflarını görür');
 
 select lives_ok($$
-  insert into public.questions (id, student_id, photo_path, note) values
-    ('c0000000-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222',
-     '22222222-2222-2222-2222-222222222222/soru1.jpg', 'Üslü ifadeler, 3. soru')
+  insert into public.questions (student_id, photo_path, note) values
+    ('22222222-2222-2222-2222-222222222222', '22222222-2222-2222-2222-222222222222/soru1.jpg',
+     'Üslü ifadeler, 3. soru')
 $$, 'öğrenci kendi sorusunu ekler');
-select is((select status from public.questions where id = 'c0000000-0000-0000-0000-000000000002'),
+-- authenticated id sütununa yazamaz; sorunun id'si fotoğraf yolundan bulunur ve sonraki testler için saklanır.
+select set_config('test.soru_id', (select id::text from public.questions
+  where photo_path = '22222222-2222-2222-2222-222222222222/soru1.jpg'), true);
+select is((select status from public.questions where id = current_setting('test.soru_id')::uuid),
   'bekliyor', 'yeni soru "bekliyor" durumundadır');
 select throws_ok($$
   insert into public.questions (student_id, photo_path) values
@@ -86,11 +89,11 @@ select throws_ok($$
     ('22222222-2222-2222-2222-222222222222', '22222222-2222-2222-2222-222222222222/y.jpg', repeat('a', 501))
 $$, '23514', null, 'not en çok 500 karakterdir');
 select is((select array_agg(id)::text from public.questions),
-  '{c0000000-0000-0000-0000-000000000002}', 'öğrenci yalnızca kendi sorularını görür');
+  array[current_setting('test.soru_id')::uuid]::text, 'öğrenci yalnızca kendi sorularını görür');
 select throws_ok($$ update public.questions set note = 'değişti' $$, '42501', null, 'öğrenci soruyu değiştiremez');
 select throws_ok($$ delete from public.questions $$, '42501', null, 'öğrenci soruyu silemez');
 select throws_ok($$
-  insert into public.answers (question_id, body) values ('c0000000-0000-0000-0000-000000000002', 'Kendi cevabım')
+  insert into public.answers (question_id, body) values (current_setting('test.soru_id')::uuid, 'Kendi cevabım')
 $$, '42501', null, 'öğrenci cevap yazamaz');
 select throws_ok($$
   insert into public.tutor_assignments (tutor_id, student_id) values
@@ -101,25 +104,25 @@ $$, '42501', null, 'öğrenci kendine gönüllü atayamaz');
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333","role":"authenticated"}', true);
 
 select is((select array_agg(id)::text from public.questions),
-  '{c0000000-0000-0000-0000-000000000002}', 'gönüllü yalnızca kendisine atanmış öğrencinin sorularını görür');
+  array[current_setting('test.soru_id')::uuid]::text, 'gönüllü yalnızca kendisine atanmış öğrencinin sorularını görür');
 select is((select array_agg(name)::text from storage.objects where bucket_id = 'soru-fotograflari'),
   '{22222222-2222-2222-2222-222222222222/soru1.jpg}', 'gönüllü yalnızca atanmış öğrencinin fotoğraflarını görür');
 select is((select count(*)::int from public.tutor_assignments), 1, 'gönüllü kendi atamasını görür');
 
 select lives_ok($$
   insert into public.answers (question_id, body) values
-    ('c0000000-0000-0000-0000-000000000002', 'Önce tabanları eşitleyelim: 2³ · 2² = 2⁵.')
+    (current_setting('test.soru_id')::uuid, 'Önce tabanları eşitleyelim: 2³ · 2² = 2⁵.')
 $$, 'atanmış gönüllü cevap yazar');
-select is((select tutor_id::text from public.answers where question_id = 'c0000000-0000-0000-0000-000000000002'),
+select is((select tutor_id::text from public.answers where question_id = current_setting('test.soru_id')::uuid),
   '33333333-3333-3333-3333-333333333333', 'cevabın yazarı oturumdaki gönüllüdür');
-select is((select status from public.questions where id = 'c0000000-0000-0000-0000-000000000002'),
+select is((select status from public.questions where id = current_setting('test.soru_id')::uuid),
   'cevaplandi', 'cevap eklenince soru "cevaplandi" olur');
 select throws_ok($$
   insert into public.answers (question_id, body) values ('c0000000-0000-0000-0000-000000000005', 'Başka öğrenciye')
 $$, '42501', null, 'gönüllü atanmadığı öğrencinin sorusuna cevap yazamaz');
 select throws_ok($$
   insert into public.answers (question_id, tutor_id, body) values
-    ('c0000000-0000-0000-0000-000000000002', '66666666-6666-6666-6666-666666666666', 'Başkası adına')
+    (current_setting('test.soru_id')::uuid, '66666666-6666-6666-6666-666666666666', 'Başkası adına')
 $$, '42501', null, 'gönüllü başka gönüllü adına cevap yazamaz');
 select throws_ok($$ update public.questions set status = 'bekliyor' $$, '42501', null,
   'gönüllü soru durumunu değiştiremez');
@@ -138,7 +141,7 @@ $$, '42501', null, 'gönüllü kendine öğrenci atayamaz');
 select set_config('request.jwt.claims', '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}', true);
 
 select is((select array_agg(id)::text from public.questions),
-  '{c0000000-0000-0000-0000-000000000002}', 'veli yalnızca kendi çocuğunun sorularını görür');
+  array[current_setting('test.soru_id')::uuid]::text, 'veli yalnızca kendi çocuğunun sorularını görür');
 select is((select count(*)::int from public.answers), 1, 'veli çocuğunun sorusuna gelen cevabı görür');
 select is((select array_agg(name)::text from storage.objects where bucket_id = 'soru-fotograflari'),
   '{22222222-2222-2222-2222-222222222222/soru1.jpg}', 'veli yalnızca çocuğunun fotoğraflarını görür');
@@ -167,7 +170,7 @@ select is((select count(*)::int from public.questions), 0, 'atanmamış gönüll
 select is((select count(*)::int from storage.objects where bucket_id = 'soru-fotograflari'),
   0, 'atanmamış gönüllü hiçbir fotoğraf görmez');
 select throws_ok($$
-  insert into public.answers (question_id, body) values ('c0000000-0000-0000-0000-000000000002', 'Atanmadan')
+  insert into public.answers (question_id, body) values (current_setting('test.soru_id')::uuid, 'Atanmadan')
 $$, '42501', null, 'atanmamış gönüllü cevap yazamaz');
 
 select set_config('request.jwt.claims', '{"sub":"77777777-7777-7777-7777-777777777777","role":"authenticated"}', true);
