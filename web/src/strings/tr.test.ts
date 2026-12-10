@@ -26,4 +26,8 @@ describe('Türkçe arayüz metinleri', () => {
       'Çocuğun hesabını veli oluşturur. Veli, çocuğunun gönderdiği soruları, aldığı cevapları ve ders geçmişini görebilir.',
     );
   });
+
+  it('görüntülü ders metni kaydın velinin iznine bağlı olduğunu söyler', () => {
+    expect(tr.lessonInfo.videoText).toContain('velinin izni olmadan kayıt altına alınmaz');
+  });
 });

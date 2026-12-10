@@ -34,7 +34,26 @@ export const tr = {
       { icon: 'family_restroom', title: 'Velinin gözü üzerinde', text: 'Veli soruları, cevapları ve ders geçmişini görür; derse istediği an katılabilir.' },
       { icon: 'volunteer_activism', title: 'Ücretsiz, reklamsız', text: 'Platform ücretsizdir. Reklam ve izleme yoktur.' },
     ],
-        galleryLink: 'Bileşen galerisi (geliştirici)',
+    galleryLink: 'Bileşen galerisi (geliştirici)',
+  },
+
+  /** Veli geri bildirimiyle eklenen açıklamalar: açılış sayfasında ve velinin Dersler sayfasında gösterilir. */
+  lessonInfo: {
+    videoTitle: 'Görüntülü dersler nasıl yapılır?',
+    videoText:
+      'Dersler Google Meet veya Zoom üzerinden yapılır. Ders saati belirlendiğinde bağlantı platformdaki "Dersler" sayfasında görünür. Ekstra bir program kurmana gerek yok, bağlantıya tıklayarak derse katılabilirsin. Dersler yaklaşık 30–40 dakika sürer ve velinin izni olmadan kayıt altına alınmaz.',
+    guardianJoinTitle: 'Veli derse nasıl katılır?',
+    guardianJoinText:
+      'Çocuğunun ders bağlantısını kendi "Dersler" sayfanda da görebilirsin. İlk derse velinin katılması gerekir. Sonraki derslere de istersen aynı bağlantı üzerinden katılabilirsin.',
+    volunteerTitle: 'Gönüllüler nasıl seçilir?',
+    volunteerText:
+      'Gönüllüler üniversite öğrencilerinden oluşur ve başvuru sırasında üniversite e-posta adreslerini kullanırlar. Başvurular, öğrenci belgeleri proje ekibi tarafından kontrol edilene kadar beklemede kalır. Onay almayan gönüllüler hiçbir öğrenciyle eşleştirilmez. Ayrıca gönüllülerin, çocuklarla iletişim kurallarını anlatan kısa bir rehberi okuması gerekir.',
+  },
+
+  guardianLessons: {
+    emptyTitle: 'Henüz planlanmış ders yok',
+    emptyBody: 'Ders saati belirlendiğinde bağlantı burada görünür.',
+    helpTitle: 'Dersler hakkında',
   },
 
   auth: {
@@ -150,9 +169,14 @@ export const tr = {
     grade: 'Sınıf',
     gradeOption: (grade: number) => `${grade}. sınıf`,
     username: 'Kullanıcı adı',
-    usernameHelp: 'Çocuk bununla giriş yapar. 3-30 karakter; küçük harf, rakam, nokta, tire ve alt çizgi.',
+    usernameHelp:
+      'Çocuğun sisteme giriş yaparken kullanacağı isimdir. Gerçek adını veya soyadını yazmana gerek yok. Örneğin, "elif8" veya "mavikus" gibi bir kullanıcı adı seçebilirsin. Kullanıcı adı 3–30 karakter arasında olmalı. Küçük harf, rakam, nokta, tire ve alt çizgi kullanabilirsin.',
     password: 'Şifre',
-    passwordHelp: 'En az 10 karakter; harf ve rakam içermeli. Çocuğa sen verirsin.',
+    passwordHelp:
+      'En az 10 karakterden oluşmalı ve hem harf hem de rakam içermeli. Şifreyi çocuğuna sen vereceksin. Daha sonra unutmamak için güvenli bir yere not edebilirsin.',
+    loginHelpTitle: 'Çocuk nasıl giriş yapar?',
+    loginHelpText:
+      'Giriş sayfasında "Öğrenciyim" seçeneğine tıklar ve oluşturduğun kullanıcı adı ile şifreyi yazarak hesabına giriş yapar.',
     next: 'Devam et',
     back: 'Geri dön',
     submit: 'Hesabı oluştur',
@@ -181,6 +205,10 @@ export const tr = {
     intro: 'Telafi planın bu ünitelerden oluşacak.',
     emptyTitle: 'Üniteler henüz eklenmedi',
     emptyMessage: 'Ünite listesi hazır olunca burada görünecek. Daha sonra tekrar bakabilirsin.',
+    ebaUnit: "EBA'da üniteyi aç",
+    ebaStart: (title: string) => `Buradan başla: ${title}`,
+    /** Yalnızca ekran okuyucu: tekrar eden bağlantı adlarını üniteyle ayırır ve yeni sekmeyi bildirir. */
+    linkContext: (unit: string) => `(${unit}, yeni sekmede açılır)`,
   },
 
   /**

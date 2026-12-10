@@ -1,4 +1,4 @@
-/* Öğrenci planı: başlık ve numaralı ünite listesi. */
+/* Öğrenci planı: başlık ve numaralı ünite listesi; her ünitenin altında EBA bağlantıları. */
 .page {
   display: flex;
   flex-direction: column;
@@ -8,7 +8,7 @@
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-lg);
   margin: 0;
   padding-inline-start: var(--space-xl);
 }
@@ -16,4 +16,20 @@
 .item {
   composes: bodyLg from '../../../styles/text.module.css';
   color: var(--color-on-surface);
+}
+
+.unit {
+  display: block;
+}
+
+/* Metin düğmeleri alt alta; dar ekranda ve büyük yazıda uzun başlık satır kırar. */
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow-wrap: anywhere;
+}
+
+.links > a {
+  text-align: start;
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { AppShell } from '@/components/AppShell';
+import { ButtonLink } from '@/components/Button';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EmptyState, ErrorState } from '@/components/StateViews';
 import { requireRole } from '@/server/session';
@@ -21,7 +22,20 @@ async function loadTopics(): Promise<Topic[] | null> {
   }
 }
 
-/** Öğrencinin planı (şimdilik): 8. sınıf matematik ünitelerinin sıralı listesi. */
+/** Dış bağlantı (EBA): yeni sekmede açılır; ekran okuyucu ünite adını ve yeni sekmeyi de duyar. */
+function EbaLink({ href, unit, children }: { href: string; unit: string; children: string }) {
+  return (
+    <ButtonLink href={href} external target="_blank" variant="text" icon="open_in_new">
+      {children}
+      <span className="sr-only">{` ${tr.studentPlan.linkContext(unit)}`}</span>
+    </ButtonLink>
+  );
+}
+
+/**
+ * Öğrencinin planı (şimdilik): 8. sınıf matematik ünitelerinin sıralı listesi. Her ünitenin altında, varsa EBA
+ * sayfası ve "Buradan başla" içeriği bağlantı olarak gösterilir.
+ */
 export default async function StudentPlanPage() {
   await requireRole('ogrenci');
   const topics = await loadTopics();
@@ -39,7 +53,21 @@ export default async function StudentPlanPage() {
           <ol className={styles.list}>
             {topics.map((topic) => (
               <li key={topic.id} className={styles.item}>
-                {topic.title}
+                <span className={styles.unit}>{topic.title}</span>
+                {topic.eba_url || topic.eba_start_url ? (
+                  <span className={styles.links}>
+                    {topic.eba_url ? (
+                      <EbaLink href={topic.eba_url} unit={topic.title}>
+                        {text.ebaUnit}
+                      </EbaLink>
+                    ) : null}
+                    {topic.eba_start_title && topic.eba_start_url ? (
+                      <EbaLink href={topic.eba_start_url} unit={topic.title}>
+                        {text.ebaStart(topic.eba_start_title)}
+                      </EbaLink>
+                    ) : null}
+                  </span>
+                ) : null}
               </li>
             ))}
           </ol>

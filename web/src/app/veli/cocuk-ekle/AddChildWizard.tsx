@@ -109,6 +109,9 @@ export function AddChildWizard() {
           required
           error={errors.password}
         />
+        <Banner tone="info" title={tr.child.loginHelpTitle}>
+          {tr.child.loginHelpText}
+        </Banner>
         <Button type="button" expand onClick={goToConsent}>
           {tr.child.next}
         </Button>

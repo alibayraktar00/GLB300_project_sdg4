@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { NoticeProvider } from '@/components/Notice';
@@ -49,6 +49,20 @@ describe('Ana sayfa', () => {
   it('başlık sırası atlanmaz: h1 sonra h2', () => {
     renderHome();
     expect(screen.getByRole('heading', { level: 2, name: tr.home.chooseTitle })).toBeInTheDocument();
+  });
+
+  it('"Nasıl çalışır" bölümünde görüntülü derslerin nasıl yapıldığı anlatılır', () => {
+    renderHome();
+    const section = screen.getByRole('region', { name: tr.home.howTitle });
+    expect(within(section).getByText(tr.lessonInfo.videoTitle)).toBeInTheDocument();
+    expect(within(section).getByText(tr.lessonInfo.videoText)).toBeInTheDocument();
+  });
+
+  it('"Güvenli ve ücretsiz" bölümünde gönüllülerin nasıl seçildiği anlatılır', () => {
+    renderHome();
+    const section = screen.getByRole('region', { name: tr.home.safetyTitle });
+    expect(within(section).getByText(tr.lessonInfo.volunteerTitle)).toBeInTheDocument();
+    expect(within(section).getByText(tr.lessonInfo.volunteerText)).toBeInTheDocument();
   });
 
   it('üretimde galeri bağlantısı görünmez; geliştirmede görünür', () => {
