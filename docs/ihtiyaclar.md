@@ -1,0 +1,68 @@
+# İhtiyaç listesi
+
+Projenin ihtiyaçları: Hafta 1'de üzerinde anlaşılan 8 ihtiyaç, Hafta 2 görüşmelerinden ve Hafta 4 veli
+testlerinden gelenler. Durumlar, kodun 10 Aralık 2026 tarihindeki hâline göre yazıldı.
+
+- **Kaynak:** Hafta 1 (ekip kararı), Hafta 2 (görüşmeler), Hafta 4 (veli testleri)
+- **Durum:** Yapıldı (çalışıyor ve testi var) · Kısmen (bir bölümü var) · Planlandı (henüz kod yok)
+
+| # | İhtiyaç | Kaynak | Durum |
+|---|---------|--------|-------|
+| 1 | Öğrenci hesabını veli açar | Hafta 1 | Yapıldı |
+| 2 | Gönüllülerin öğrenci belgesi kontrol edilir | Hafta 1 | Kısmen |
+| 3 | Her rol yalnızca kendi verisini görür | Hafta 1 | Yapıldı |
+| 4 | Kaçırılan haftalardan küçük günlük hedefler çıkar | Hafta 1 | Planlandı |
+| 5 | Kötü günlerde 5 dakikalık seçenek | Hafta 1 | Planlandı |
+| 6 | Fotoğrafla soru gönderilir, adım adım cevap gelir | Hafta 1 | Planlandı |
+| 7 | Haftada bir 30–40 dakikalık Meet/Zoom dersi | Hafta 1 | Planlandı |
+| 8 | Mesajlarda telefon numarası ve sosyal medya hesabı paylaşılmaz | Hafta 1 | Planlandı |
+| 9 | Okunaklı ve erişilebilir ekranlar | Hafta 1 | Kısmen |
+| 10 | İyi günlerde günlük hedefler yaklaşık 1 saat sürer | Hafta 2 | Planlandı |
+| 11 | İlk derse veli de katılır | Hafta 2 | Kısmen |
+| 12 | Veli, gönüllü ile öğrenci arasındaki mesajları görür | Hafta 2 | Planlandı |
+| 13 | Ekranlar önce telefon için tasarlanır | Hafta 2 | Yapıldı |
+| 14 | Gönüllü önce öğrencinin temel bilgisini yoklar | Hafta 2 | Planlandı |
+| 15 | Meet/Zoom derslerinin nasıl yapıldığı anlatılır | Hafta 4 | Yapıldı |
+| 16 | Velinin derse nasıl katılacağı anlatılır | Hafta 4 | Yapıldı |
+| 17 | Gönüllülerin nasıl kontrol edildiği anlatılır | Hafta 4 | Yapıldı |
+| 18 | Kullanıcı adı ve şifre için daha açık yardım metni | Hafta 4 | Yapıldı |
+| 19 | Çocuk cevap aldığında veliye bildirim gider | Hafta 4 | Planlandı |
+
+## Notlar
+
+1. Çocuk hesabını yalnızca veli açabilir: `/veli/cocuk-ekle` sayfası ve `create_child_account` migration'ı
+   (`supabase/tests/database/05_cocuk_hesabi.sql`). Öğrenci `/giris/ogrenci` sayfasından kullanıcı adıyla giriş yapar.
+2. Veritabanı hazır: gönüllü kaydolunca hesabı `beklemede` durumunda açılır, `tutors.student_id_verified` istemciden
+   değiştirilemez. Kayıt formunun doğrulama kuralları da yazıldı (`web/src/lib/volunteer.ts`: yalnızca `.edu.tr`
+   adresi kabul edilir). Eksik olanlar: gönüllü kayıt sayfası, belgenin yüklenmesi ve ekibin belgeyi inceleyip hesabı
+   onaylayacağı ekran.
+3. RLS, bugün var olan tüm tablolarda (`profiles`, `students`, `tutors`, `topics`) açık ve testleri var
+   (`01_profil_okuma.sql`, `02_korunan_sutunlar.sql`). Mesajlar, sorular ve dersler için eklenecek tablolara da aynı
+   kurallar yazılmalı.
+4. `/ogrenci/plan` şimdilik yalnızca 8. sınıf matematik ünitelerini ve EBA bağlantılarını listeler. Kaçırılan haftalar
+   ya da günlük hedef üretilmiyor.
+5. Kod yok.
+6. Kod yok: soru, fotoğraf yükleme ve cevap tabloları henüz oluşturulmadı.
+7. Ders planlama ve ders bağlantısı yok. `/veli/dersler` sayfası şimdilik yalnızca boş durumu ve açıklamaları
+   gösteriyor (bkz. 15, 16).
+8. Mesajlaşma henüz yok, bu yüzden mesaj filtresi de yok. Benzer bir kural yalnızca ad alanları için yazıldı:
+   gönüllünün adında rakam ve `@` kullanılamaz (`web/src/lib/volunteer.ts`). Ancak gönüllü kayıt sayfası henüz
+   olmadığı için bu kural uygulamada çalışmıyor.
+9. Tasarım belirteçlerinin kontrastı, 320 px genişlik, %200–%400 yazı boyutu, klavyeyle gezinme ve 4 tema e2e
+   testlerle denetleniyor. axe (WCAG A/AA) testleri yalnızca giriş öncesi sayfalarda çalışıyor (ana sayfa, giriş,
+   veli kaydı, 404, gizlilik, çerezler). Giriş yaptıktan sonra açılan sayfalar (veli paneli, çocuk ekleme, dersler,
+   öğrencinin planı) axe testlerine henüz eklenmedi.
+10. Kod yok (bkz. 4).
+11. "İlk derse velinin katılması gerekir" bilgisi `/veli/dersler` sayfasında yazıyor. Ancak ders planlama olmadığı
+    için uygulama bunu henüz zorunlu tutmuyor.
+12. Mesajlaşma henüz yok. Açılış sayfası velinin soruları ve cevapları görebileceğini söylüyor; bu özellik
+    yapılınca metin ile kod uyumlu olmalı.
+13. Playwright testleri Pixel 7 ve iPhone 15 üzerinde de çalışıyor. Düzen telefona göre yazıldı, geniş ekranlar
+    için container query ile genişliyor.
+14. Kod yok.
+15. Açılış sayfasında ("Nasıl çalışır" bölümü) ve `/veli/dersler` sayfasında gösteriliyor; testi var.
+16. `/veli/dersler` sayfasında gösteriliyor; testi var.
+17. Açılış sayfasında, "Güvenli ve ücretsiz" bölümündeki "Gönüllüler nasıl seçilir?" kartında gösteriliyor; testi var.
+18. Çocuk ekleme formunda kullanıcı adı ve şifre yardım metinleri ile "Çocuk nasıl giriş yapar?" açıklaması var;
+    testi var.
+19. Kod yok: bildirimler ve cevaplar henüz yapılmadı.
