@@ -3,6 +3,7 @@
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
+import { CONSENT_TEXT_VERSION } from '@/lib/consent';
 import { guardianSignupSchema, signupFieldErrors, type SignupFieldErrors } from '@/lib/signup';
 import { createSupabaseServerClient, setRememberChoice } from '@/server/supabase';
 import { tr } from '@/strings/tr';
@@ -24,8 +25,9 @@ async function confirmUrl(): Promise<string> {
 }
 
 /**
- * Veli hesabı açar. Rol ve ad, kayıt tetikleyicisine (private.handle_new_user) meta veri olarak gider; profil
- * veritabanında oluşur. Supabase e-posta doğrulaması isterse kullanıcıya "e-postanı kontrol et" denir; istemezse
+ * Veli hesabı açar. Rol, ad ve onay metni sürümü kayıt tetikleyicisine (private.handle_new_user) meta veri olarak
+ * gider; profil ve velinin iki onay kaydı (aydınlatma metni, kullanım koşulları) veritabanında oluşur. Sürüm
+ * gönderilmezse veritabanı kaydı reddeder. Supabase e-posta doğrulaması isterse kullanıcıya "e-postanı kontrol et" denir; istemezse
  * doğrudan veli paneline geçilir. Hesap zaten varsa da aynı yanıt döner (hesap var mı yok mu sızdırılmaz).
  */
 export async function registerGuardian(_previous: SignupState, formData: FormData): Promise<SignupState> {
@@ -51,7 +53,7 @@ export async function registerGuardian(_previous: SignupState, formData: FormDat
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
-        data: { role: 'veli', display_name: parsed.data.name },
+        data: { role: 'veli', display_name: parsed.data.name, consent_version: CONSENT_TEXT_VERSION },
         emailRedirectTo: await confirmUrl(),
       },
     });

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CONSENT_TEXT_VERSION } from '@/lib/consent';
 import { tr } from '@/strings/tr';
 
 const signUp = vi.fn();
@@ -28,13 +29,16 @@ describe('veli kaydı eylemi', () => {
     redirect.mockReset();
   });
 
-  it('rolü ve adı kayıt tetikleyicisine meta veri olarak gönderir', async () => {
+  it('rolü, adı ve onay metni sürümünü kayıt tetikleyicisine meta veri olarak gönderir', async () => {
     signUp.mockResolvedValue({ data: { session: null }, error: null });
     await registerGuardian(null, form(valid));
     expect(signUp).toHaveBeenCalledWith({
       email: 'veli@example.com',
       password: 'sifre12345',
-      options: { data: { role: 'veli', display_name: 'Ayşe Yılmaz' }, emailRedirectTo: 'http://localhost:3000/auth/onay' },
+      options: {
+        data: { role: 'veli', display_name: 'Ayşe Yılmaz', consent_version: CONSENT_TEXT_VERSION },
+        emailRedirectTo: 'http://localhost:3000/auth/onay',
+      },
     });
   });
 

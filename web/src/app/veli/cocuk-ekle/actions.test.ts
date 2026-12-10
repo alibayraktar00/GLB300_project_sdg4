@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { CONSENT_TEXT_VERSION } from '@/lib/consent';
 import { tr } from '@/strings/tr';
 
 const rpc = vi.fn();
@@ -32,6 +33,7 @@ describe('çocuk hesabı ekleme eylemi', () => {
       p_username: 'ahmet.k',
       p_password: 'sifre12345',
       p_display_name: 'Küçük Ayı',
+      p_consent_version: CONSENT_TEXT_VERSION,
     });
     expect(redirect).toHaveBeenCalledWith('/veli/panel?eklendi=1');
   });
@@ -52,6 +54,12 @@ describe('çocuk hesabı ekleme eylemi', () => {
   it('çocuk sınırı genel hata olarak gösterilir', async () => {
     rpc.mockResolvedValue({ error: { message: 'COCUK_SINIRI' } });
     expect(await addChild(null, form(valid))).toEqual({ formError: tr.child.errors.limit });
+  });
+
+  it('veritabanı rıza sürümünü reddederse (RIZA_YOK) genel hata gösterilir, hesap açılmış gibi davranılmaz', async () => {
+    rpc.mockResolvedValue({ error: { message: 'RIZA_YOK' } });
+    expect(await addChild(null, form(valid))).toEqual({ formError: tr.child.errors.unavailable });
+    expect(redirect).not.toHaveBeenCalled();
   });
 
   it('bilinmeyen hata ayrıntı sızdırmaz', async () => {

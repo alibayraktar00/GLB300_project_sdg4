@@ -5,12 +5,14 @@
 - **What we store.** Parents: name, email, hashed password. Children: a nickname (not a real name; the database
   only accepts letters), a username, grade 8, a hashed password and the link to their parent. Children have no
   email address: the system uses a made-up `<username>@ogrenci.ornek.test` address that cannot receive mail.
-  Volunteers: name, email, hashed password, university, and a "student ID verified" flag. We store no health data,
+  Volunteers: name, email, hashed password, university, and a "student ID verified" flag. Parents' consents
+  (privacy notice, terms of use, and explicit consent for each child) are recorded with the text version and time. We store no health data,
   no date of birth, no school, no phone number, no address, no national ID number and no photos. There are no
   questions, messages or lessons tables yet.
 - **Who sees what (enforced by row-level security).** Each user sees only their own profile. An active parent also
   sees their own children's nickname, username and grade. Children and volunteers see no one else's data.
-  Volunteers cannot see any child yet. Suspended or pending accounts see only their own profile. Clients cannot
+  Volunteers cannot see any child yet. Parents see their own consent records. Suspended or pending accounts see
+  only their own profile (and a parent's own consent records). Clients cannot
   insert or delete rows, and cannot change role, status or the verification flag.
 - **Where.** The plan is a Supabase project in Frankfurt (eu-central-1), and the web app's server functions run in
   Frankfurt (`fra1`, set in `web/vercel.json`). The Supabase project's actual region is not recorded in this
@@ -20,11 +22,12 @@
   dashboard; the database then removes the profile and the student or volunteer details. **Caution:** deleting a
   parent does *not* delete the children's accounts: the children's logins and nicknames stay behind.
 - **Fixed:** the nickname rule is now enforced by the database on every write to a student's profile, not only
-  when the account is created.
-- **Missing before going live:** a deletion request flow (one that also deletes the children's accounts), a record
-  of the parent's consent (the app requires it, but nothing is saved), a privacy notice (the page is a placeholder), retention periods, a way for people to
-  request a copy of their data, a legal basis for the transfer abroad, and a plan for
-  storing volunteers' student ID documents.
+  when the account is created. Parents' consents are now saved (`consents` table); the database refuses a parent
+  sign-up or a child account without them.
+- **Missing before going live:** a deletion request flow (one that also deletes the children's accounts), a way
+  to withdraw consent, a privacy notice (the page is a placeholder, so the recorded text version is still a
+  draft), retention periods, a way for people to request a copy of their data, a legal basis for the transfer
+  abroad, and a plan for storing volunteers' student ID documents.
 
 ---
 
@@ -42,6 +45,7 @@ gösterilecek aydınlatma metni henüz yazılmadı (bkz. "Eksikler").
 | E-posta adresi | `auth.users` (Supabase Auth) | Giriş ve hesap doğrulama için |
 | Şifre | `auth.users` | Yalnızca özeti (hash) saklanır, şifrenin kendisi saklanmaz |
 | Rol, durum, kayıt tarihi | `profiles.role`, `status`, `created_at` | Rol `veli`, hesap `aktif` olarak açılır |
+| Onaylar | `consents` | Her onay bir satır: türü (`aydinlatma`, `kullanim_kosullari`, `acik_riza`), açık rızada hangi çocuk için olduğu, metnin sürümü (`text_version`) ve zamanı (`accepted_at`). Kayıtta iki satır, her çocuk hesabında bir açık rıza satırı yazılır |
 
 ### Öğrenci (çocuk)
 
@@ -99,10 +103,10 @@ veritabanı başka birinin satırını vermez. Kurallar `supabase/tests/database
 
 | Kim | Ne görür | Ne değiştirebilir |
 |-----|----------|-------------------|
-| Veli (aktif) | Kendi profili; kendi çocuklarının rumuzu, kullanıcı adı, sınıfı ve hesap durumu | Kendi adı |
+| Veli | Kendi profili; aktifse kendi çocuklarının rumuzu, kullanıcı adı, sınıfı ve hesap durumu; kendi onay kayıtları | Kendi adı (aktifse). Onay kayıtlarını değiştiremez ve silemez |
 | Öğrenci (aktif) | Kendi profili ve kendi öğrenci kaydı (velisinin hesap numarası dahil; velinin adı ya da e-postası dahil değil) | Kendi rumuzu (rumuz kuralına uyması şartıyla) |
 | Gönüllü (aktif) | Kendi profili ve üniversite kaydı | Kendi adı ve üniversitesi |
-| Beklemedeki ya da askıya alınmış hesap | Yalnızca kendi profili (gönüllü ise kendi üniversite kaydı da) | Hiçbir şey |
+| Beklemedeki ya da askıya alınmış hesap | Yalnızca kendi profili (gönüllü ise kendi üniversite kaydı, veli ise kendi onay kayıtları da) | Hiçbir şey |
 | Giriş yapmamış ziyaretçi | Hiçbir kişisel veri | Hiçbir şey |
 
 Ayrıca:
@@ -111,6 +115,9 @@ Ayrıca:
 - **Gönüllüler bugün hiçbir çocuğun bilgisini göremez.** Eşleştirme henüz yok.
 - Kimse kendi rolünü, hesap durumunu ya da "belge doğrulandı" bilgisini değiştiremez.
 - Uygulama üzerinden satır eklenemez ve silinemez. Çocuk hesabı yalnızca `create_child_account` işleviyle açılır.
+- Onay kayıtlarını yalnızca veritabanı yazar: veli kaydında kayıt tetikleyicisi, çocuk hesabında
+  `create_child_account`. Kimse uygulama üzerinden onay satırı ekleyemez, değiştiremez, silemez. Öğrenci ve
+  gönüllü hiçbir onay kaydını göremez.
 - Çocuğun şifresini sistemde kimse göremez, yalnızca özeti saklanır. Şifreyi bilen tek kişi, onu belirleyen velidir.
 
 ## 3. Veriler nerede saklanır
@@ -130,6 +137,9 @@ Bir yönetici, Supabase panelinden (Authentication → Users) kullanıcıyı sil
 
 - Kullanıcının profili (`profiles`)
 - Öğrenciyse öğrenci kaydı (`students`), gönüllüyse üniversite kaydı (`tutors`)
+- Veliyse onay kayıtları (`consents`); öğrenciyse o çocuk için verilmiş açık rıza kaydı. Yani hesap silinince
+  onayın verildiğinin kanıtı da silinir. Onay kayıtlarının hesap silindikten sonra bir süre saklanıp
+  saklanmayacağı henüz kararlaştırılmadı (bkz. "Eksikler", madde 4).
 
 **Dikkat:** Bir **veli** silindiğinde çocuklarının öğrenci kayıtları (`students`) silinir, ancak çocukların **giriş
 hesapları ve rumuzları** (`auth.users` ve `profiles`) **kalır**. Bu yüzden veli silinmeden önce çocuk hesaplarının
@@ -142,11 +152,26 @@ tarayıcıdaki çerezler ile localStorage.
 
 1. **Silme talebi:** veli kendi hesabının ve çocuklarının hesaplarının silinmesini uygulamadan isteyebilmeli. Silme
    işlemi çocukların giriş hesaplarını da silmeli (yukarıdaki "Dikkat" notu).
-2. **Veli onayının kaydı:** kayıt formunda "aydınlatma metnini okudum" ve "kullanım koşullarını okudum" kutuları
-   zorunlu, ama işaretlendikleri **hiçbir yere kaydedilmiyor**: ne tarih ne de metnin sürümü. Çocuk hesabı açılırken
-   veli "Açık rıza veriyorum" seçeneğini seçmeden devam edemiyor (`web/src/lib/child.ts`). Ancak bu seçim
-   veritabanına gönderilmiyor (`create_child_account` rızayı almıyor), bu yüzden hangi velinin hangi çocuk için ne
-   zaman rıza verdiği kayıtlı değil. Rızanın geri alınması da mümkün değil.
+2. ~~**Veli onayının kaydı**~~ — **düzeltildi.** Onaylar artık `consents` tablosuna yazılıyor (migration
+   `20261212000000_consents.sql`, test `supabase/tests/database/08_onaylar.sql`):
+   - Veli kaydında "aydınlatma metnini okudum" ve "kullanım koşullarını okudum" için iki satır. Kayıt tetikleyicisi
+     onay sürümü olmadan veli kaydını reddeder; Supabase Auth'a formu atlayarak doğrudan istek atan da onaysız
+     hesap açamaz.
+   - Çocuk hesabı açılırken o çocuk için bir açık rıza satırı. `create_child_account` rıza sürümü olmadan hesap
+     açmaz; satır hesapla aynı işlemde yazılır.
+   - Metin sürümü web uygulamasındaki `CONSENT_TEXT_VERSION` sabitidir (`web/src/lib/consent.ts`), şu an
+     `2026-12-taslak`.
+
+   Hâlâ eksik olanlar:
+   - **Rızanın geri alınması:** veli verdiği rızayı geri alamıyor; bunun için bir yol yok.
+   - **Sürüm, gerçek metinle bağlı değil:** metinler henüz yazılmadığı için kaydedilen sürüm bir taslak adı
+     (madde 3). Metin yayımlanınca ve her değiştiğinde `CONSENT_TEXT_VERSION` de değiştirilmeli. Veritabanı yalnızca
+     sürümün biçimini denetler, hangi sürümün geçerli olduğunu bilmez: Supabase Auth'a doğrudan istek atan biri
+     biçimi doğru herhangi bir sürüm yazdırabilir.
+   - **Gönüllü onayları:** gönüllü kayıt sayfası henüz olmadığı için gönüllünün onayları kaydedilmiyor; tablo
+     şimdilik yalnızca veliler için.
+   - **Var olan hesaplar:** bu değişiklikten önce açılan veli ve çocuk hesaplarının onay kaydı yok (yerel test
+     verisi `supabase/seed.sql` dahil).
 3. **Aydınlatma metni ve gizlilik sayfası:** `/gizlilik` ve `/cerezler` şu an yer tutucu sayfalar. Veli,
    okumadığı bir metni okuduğunu işaretlemiş oluyor.
 4. **Saklama süreleri:** hiçbir veri için saklama süresi belirlenmedi. Uzun süre kullanılmayan hesaplar
