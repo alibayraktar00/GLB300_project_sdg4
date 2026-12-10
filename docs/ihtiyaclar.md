@@ -46,14 +46,18 @@ testlerinden gelenler. Durumlar, kodun 10 Aralık 2026 tarihindeki hâline göre
    gösteriyor (bkz. 14, 15).
 8. Mesajlar: mesajlaşma henüz yok, bu yüzden mesaj filtresi de yok. Benzer bir kural yalnızca ad alanları için yazıldı:
    gönüllünün adında rakam ve `@` kullanılamaz (`web/src/lib/volunteer.ts`). Ancak gönüllü kayıt sayfası henüz
-   olmadığı için bu kural uygulamada çalışmıyor.
+   olmadığı için bu kural uygulamada çalışmıyor. Gönüllüler için kural
+   [gönüllü rehberinin 6. bölümünde](gonullu-rehberi.md#6-child-safety-and-communication-rules) yazıyor: telefon
+   numarası, sosyal medya hesabı ve kişisel iletişim bilgisi paylaşılmaz.
    Ekranlar: tasarım belirteçlerinin kontrastı, 320 px genişlik, %200–%400 yazı boyutu, klavyeyle gezinme ve 4 tema e2e
    testlerle denetleniyor. axe (WCAG A/AA) testleri yalnızca giriş öncesi sayfalarda çalışıyor (ana sayfa, giriş,
    veli kaydı, 404, gizlilik, çerezler). Giriş yaptıktan sonra açılan sayfalar (veli paneli, çocuk ekleme, dersler,
    öğrencinin planı) axe testlerine henüz eklenmedi.
 9. Kod yok (bkz. 4).
-10. "İlk derse velinin katılması gerekir" bilgisi `/veli/dersler` sayfasında yazıyor. Ancak ders planlama olmadığı
-    için uygulama bunu henüz zorunlu tutmuyor.
+10. "İlk derse velinin katılması gerekir" bilgisi `/veli/dersler` sayfasında yazıyor. Gönüllü rehberi de aynı şeyi
+    söylüyor ([1. bölüm](gonullu-rehberi.md#1-before-starting-the-first-session),
+    [4. bölüm](gonullu-rehberi.md#4-online-sessions-google-meet--zoom)). Ancak ders planlama olmadığı için uygulama
+    bunu henüz zorunlu tutmuyor.
 11. Mesajlaşma henüz yok. Açılış sayfası velinin soruları ve cevapları görebileceğini söylüyor; bu özellik
     yapılınca metin ile kod uyumlu olmalı.
 12. Playwright testleri Pixel 7 ve iPhone 15 üzerinde de çalışıyor. Düzen telefona göre yazıldı, geniş ekranlar
