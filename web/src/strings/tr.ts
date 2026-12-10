@@ -188,7 +188,8 @@ export const tr = {
     success: 'Çocuk hesabı oluşturuldu.',
     errors: {
       nicknameRequired: 'Rumuz yazılmalı.',
-      nicknameInvalid: 'Rumuz yalnızca harf, boşluk, kesme işareti ve tire içerebilir.',
+      nicknameInvalid:
+        'Rumuz yalnızca harf, boşluk, kesme işareti ve tire içerebilir. Türkçe harfler kullanılabilir; é, ñ, ä gibi başka alfabelerin harfleri kullanılamaz.',
       gradeInvalid: 'Sınıf olarak 8. sınıf seçilmeli.',
       usernameRequired: 'Kullanıcı adı yazılmalı.',
       usernameInvalid: 'Kullanıcı adı 3-30 karakter olmalı; yalnızca küçük harf (ç, ş gibi harfler olmadan), rakam, nokta, tire ve alt çizgi.',
