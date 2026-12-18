@@ -60,6 +60,13 @@ export const tr = {
     loginIntro: 'Veli ve gönüllüler e-posta adresiyle giriş yapar.',
     studentTitle: 'Öğrenci girişi',
     studentIntro: 'Velinin verdiği kullanıcı adı ve şifreyle giriş yapılır.',
+    studentHelpTitle: 'Nasıl giriş yaparım?',
+    studentHelpItems: [
+      'Hesabını velin oluşturur. Kullanıcı adını ve şifreni sana velin verir.',
+      'Kendi kullanıcı adın ve şifrenle girersin; velinin e-postası ve şifresiyle girmezsin.',
+      'Şifreni unutursan velinden yardım iste. Şifreni kimseyle paylaşma.',
+      'Site telefondan da açılır. Sorulardaki fotoğraflar gönderilmeden önce küçültülür, böylece daha az internet harcar.',
+    ],
     email: 'E-posta adresi',
     username: 'Kullanıcı adı',
     password: 'Şifre',

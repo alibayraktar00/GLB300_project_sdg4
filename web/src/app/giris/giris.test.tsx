@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -42,6 +42,18 @@ describe('Öğrenci girişi (/giris/ogrenci)', () => {
     expect(screen.getByLabelText(tr.auth.username)).toHaveAttribute('name', 'username');
     expect(screen.getByLabelText(tr.auth.password)).toHaveAttribute('type', 'password');
     expect(screen.queryByLabelText(tr.auth.email)).not.toBeInTheDocument();
+  });
+
+  it('"Nasıl giriş yaparım?" kutusunu h1\'in altında h2 başlık ve dört maddeyle gösterir', async () => {
+    await renderPage(StudentLoginPage);
+    const helpHeading = screen.getByRole('heading', { level: 2, name: tr.auth.studentHelpTitle });
+    expect(helpHeading).toHaveTextContent('Nasıl giriş yaparım?');
+
+    const section = screen.getByRole('region', { name: tr.auth.studentHelpTitle });
+    const items = within(section).getAllByRole('listitem');
+    expect(items).toHaveLength(4);
+    expect(items.map((item) => item.textContent)).toEqual(tr.auth.studentHelpItems);
+    expect(items[1]).toHaveTextContent('velinin e-postası ve şifresiyle girmezsin');
   });
 
   it('veli/gönüllü girişine geri bağlantı verir', async () => {
