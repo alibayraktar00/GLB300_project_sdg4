@@ -64,7 +64,7 @@ export const tr = {
     studentHelpItems: [
       'Hesabını velin oluşturur. Kullanıcı adını ve şifreni sana velin verir.',
       'Kendi kullanıcı adın ve şifrenle girersin; velinin e-postası ve şifresiyle girmezsin.',
-      'Şifreni kimseyle paylaşma. Unutursan velinle birlikte ekibimize yaz.',
+      'Şifreni kimseyle paylaşma.',
       'Site telefondan da açılır. Sorulardaki fotoğraflar gönderilmeden önce küçültülür, böylece daha az internet harcar.',
     ],
     email: 'E-posta adresi',
