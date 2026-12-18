@@ -15,6 +15,22 @@
   composes: bodyLg from '../../styles/text.module.css';
 }
 
+/* Öğrenci girişindeki "Nasıl giriş yaparım?" kutusu (Card içinde). */
+.helpTitle {
+  composes: titleMd from '../../styles/text.module.css';
+  margin-block-end: var(--space-sm);
+}
+
+.helpList {
+  composes: bodyMd from '../../styles/text.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-inline-start: var(--space-xl);
+  /* reset.css listeleri numarasız yapar; adımlar numaralı okunsun. */
+  list-style: decimal;
+}
+
 .links {
   display: flex;
   flex-direction: column;

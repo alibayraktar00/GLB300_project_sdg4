@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { ButtonLink } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { PublicPage } from '@/components/PublicPage';
 import { safeNextPath } from '@/lib/auth';
 import { tr } from '@/strings/tr';
@@ -24,6 +25,18 @@ export default async function StudentLoginPage({ searchParams }: PageProps) {
         <h1 className={styles.title}>{tr.auth.studentTitle}</h1>
         <p className={styles.intro}>{tr.auth.studentIntro}</p>
         <LoginForm mode="student" action={loginStudent} next={next} />
+        <section aria-labelledby="ogrenci-giris-yardim">
+          <Card>
+            <h2 id="ogrenci-giris-yardim" className={styles.helpTitle}>
+              {tr.auth.studentHelpTitle}
+            </h2>
+            <ol className={styles.helpList}>
+              {tr.auth.studentHelpItems.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ol>
+          </Card>
+        </section>
         <div className={styles.links}>
           <ButtonLink href="/giris" variant="text" icon="family_restroom">
             {tr.auth.adultLink}
