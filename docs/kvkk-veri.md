@@ -26,9 +26,10 @@
   private storage bucket and are shown only through signed links that expire after 120 seconds. Parents see their own consent records. Suspended or pending accounts see
   only their own profile (and a parent's own consent records). Clients can
   write only the rows listed in section 2, and cannot change role, status or the verification flag.
-- **Where.** The Supabase project is in Frankfurt (eu-central-1; confirmed by the team, December 2026), and the web
-  app's server functions run in Frankfurt (`fra1`, set in `web/vercel.json`). Frankfurt is outside Türkiye, so this is
-  a cross-border transfer under KVKK.
+- **Where.** The Supabase project (database, login and photo storage) is in eu-central-1 (Central EU,
+  Frankfurt), confirmed in the Supabase dashboard on 11 December 2026. The web app's server functions also run in
+  Frankfurt (`fra1`, set in `web/vercel.json`). Storing data in Germany is a cross-border transfer under KVKK and
+  needs legal review before the app goes live.
 - **Deletion.** On `/veli/panel` an active parent can delete one child's account, or their own account together with
   all their children's accounts, after typing SİL. The app first deletes every file in the child's photo folder
   (including photos not linked to a question); if that fails, no account is deleted. Then a database function deletes
@@ -190,10 +191,12 @@ Ayrıca:
 
 ## 3. Veriler nerede saklanır
 
-- **Veritabanı ve giriş sistemi:** Supabase, Frankfurt (eu-central-1). Bölgeyi ekip doğruladı (Aralık 2026).
+- **Veritabanı ve giriş sistemi:** Supabase. Proje eu-central-1 bölgesinde (Central EU, Frankfurt). Bu, 11 Aralık
+  2026'da Supabase panelinden kontrol edildi.
 - **Soru fotoğrafları:** Supabase Storage, aynı projede (gizli `soru-fotograflari` kovası).
 - **Web uygulaması:** Vercel. Sunucu işlevleri Frankfurt'ta çalışır (`web/vercel.json`: `"regions": ["fra1"]`).
-- Frankfurt Türkiye dışında olduğu için bu, KVKK açısından **yurt dışına veri aktarımıdır** (bkz. "Eksikler").
+- Veriler Almanya'da tutulduğu için bu, KVKK açısından **yurt dışına veri aktarımıdır** ve uygulama canlıya
+  geçmeden önce hukuk açısından incelenmelidir (bkz. "Eksikler", madde 7).
 
 ## 4. Hesap ve veriler nasıl silinir
 
@@ -299,7 +302,7 @@ Supabase Auth logları ve veritabanı yedekleri hesapla birlikte silinmez; ne ka
    olamaz" kuralı var.
 7. **Yurt dışı aktarım:** veriler Frankfurt'ta tutulduğu için KVKK'nın yurt dışı aktarım kurallarına uygun bir
    hukuki dayanak gerekiyor. Supabase ve Vercel ile veri işleme sözleşmeleri de kontrol edilmeli. Bu konu hukuk
-   açısından incelenmeli.
+   açısından canlıya geçmeden önce incelenmeli.
 8. **Gönüllü belgeleri:** öğrenci belgesi yükleme yapıldığında belgenin nerede tutulacağı, kimin göreceği ve
    doğrulandıktan sonra ne zaman silineceği önceden belirlenmeli.
 9. **Soru, mesaj ve ders verileri:** sorular için RLS kuralları yazıldı ve test edildi (`09_sorular.sql`); saklama
