@@ -26,10 +26,9 @@
   private storage bucket and are shown only through signed links that expire after 120 seconds. Parents see their own consent records. Suspended or pending accounts see
   only their own profile (and a parent's own consent records). Clients can
   write only the rows listed in section 2, and cannot change role, status or the verification flag.
-- **Where.** The plan is a Supabase project in Frankfurt (eu-central-1), and the web app's server functions run in
-  Frankfurt (`fra1`, set in `web/vercel.json`). The Supabase project's actual region is not recorded in this
-  repository: it must be checked in the Supabase dashboard. Frankfurt is outside Türkiye, so this is a
-  cross-border transfer under KVKK.
+- **Where.** The Supabase project is in Frankfurt (eu-central-1; confirmed by the team, December 2026), and the web
+  app's server functions run in Frankfurt (`fra1`, set in `web/vercel.json`). Frankfurt is outside Türkiye, so this is
+  a cross-border transfer under KVKK.
 - **Deletion.** On `/veli/panel` an active parent can delete one child's account, or their own account together with
   all their children's accounts, after typing SİL. The app first deletes every file in the child's photo folder
   (including photos not linked to a question); if that fails, no account is deleted. Then a database function deletes
@@ -43,8 +42,8 @@
   when the account is created. Parents' consents are now saved (`consents` table); the database refuses a parent
   sign-up or a child account without them.
 - **Missing before going live:** account deletion for volunteers, a way
-  to withdraw consent without deleting the account, a privacy notice (the page is a placeholder, so the recorded text version is still a
-  draft), retention periods, a way for people to request a copy of their data, a legal basis for the transfer
+  to withdraw consent without deleting the account, legal review of the privacy and cookie pages (they now
+  describe what the site does, but are still a draft) and a terms-of-use text, retention periods, a way for people to request a copy of their data, a legal basis for the transfer
   abroad, a plan for storing volunteers' student ID documents, and cleaning up unlinked photos: if saving a question
   fails after its photo was uploaded, the photo stays in storage with no question until the account is deleted.
 
@@ -53,7 +52,8 @@
 Bu belge, kodun 25 Aralık 2026 tarihindeki hâlini anlatır. Kaynaklar: `supabase/migrations/` içindeki
 migration'lar, `web/src/app/kayit/veli/actions.ts`, `web/src/app/{ogrenci,gonullu,veli}/sorular/`, `web/src/lib/photo-reencode.ts`,
 `web/src/features/account-deletion/` ve `web/vercel.json`. Bu bir hukuk metni değildir. Velilere
-gösterilecek aydınlatma metni henüz yazılmadı (bkz. "Eksikler").
+gösterilen metin `/gizlilik` ve `/cerezler` sayfalarındadır (`web/src/strings/tr.ts`, `legalPages`); bu belge değişince
+o metinler de güncellenmelidir.
 
 ## 1. Ne saklıyoruz
 
@@ -126,6 +126,9 @@ uygulanmalı.
 
 - Çocuğun gerçek adı ve soyadı (rumuz yeterli)
 - Sağlık bilgisi, engellilik bilgisi (hiçbir tabloda böyle bir alan yok)
+- Bugün sayfasındaki "Bugün nasıl hissediyorsun?" sorusunun cevabı: sunucuya gönderilmez, adrese, çereze ya da
+  localStorage'a yazılmaz; hangi hedefin görüneceğini tarayıcıda yalnızca CSS seçer
+  (`web/src/features/daily-goal/DailyGoalSection.tsx`)
 - Doğum tarihi, okul, adres, telefon numarası, T.C. kimlik numarası
 - Ses kaydı
 - Soru fotoğrafının özgün dosyası, özgün dosya adı ve içindeki bilgiler (EXIF, konum dahil)
@@ -136,9 +139,10 @@ Mesaj tablosu **henüz yok**. Eklendiğinde bu belge de güncellenmeli.
 ### Tarayıcıda ve sunucu loglarında
 
 - **Çerezler:** oturum çerezleri (Supabase oturumu) ve "Bu cihazda oturumum açık kalsın" tercihi. Kutu
-  işaretlenirse oturum 30 gün açık kalır; işaretlenmezse tarayıcı kapanınca biter.
-- **localStorage:** görünüm tercihi (tema, yazı boyutu), ancak kullanıcı değiştirirse yazılır; çerez notunun
-  kapatıldığı bilgisi.
+  işaretlenirse oturum 30 gün açık kalır; işaretlenmezse tarayıcı kapanınca biter. Veli kaydında ayrıca e-posta
+  doğrulaması için geçici bir çerez (`...-code-verifier`) yazılır.
+- **localStorage:** yalnızca çerez notunun kapatıldığı bilgisi (`ek-cerez-bilgi`). Görünüm tercihi (`ek-gorunum`) için
+  kod hazır ama ayar ekranı henüz yok; bu yüzden bugün yazılmıyor. Ekran eklenince `/cerezler` de güncellenmeli.
 - Reklam, analiz ya da izleme aracı yok.
 - Web uygulamasının kendi logları kişisel veri içermez. CSP raporlarındaki adresler kısaltılarak loglanır
   (`web/src/lib/csp-report.ts`).
@@ -186,9 +190,7 @@ Ayrıca:
 
 ## 3. Veriler nerede saklanır
 
-- **Veritabanı ve giriş sistemi:** Supabase. Plana göre proje Frankfurt'ta (eu-central-1) açılacak
-  (`docs/plan.md`, 3.1). Projenin gerçekte hangi bölgede açıldığı bu depoda kayıtlı değil; Supabase panelinden
-  kontrol edilmeli.
+- **Veritabanı ve giriş sistemi:** Supabase, Frankfurt (eu-central-1). Bölgeyi ekip doğruladı (Aralık 2026).
 - **Soru fotoğrafları:** Supabase Storage, aynı projede (gizli `soru-fotograflari` kovası).
 - **Web uygulaması:** Vercel. Sunucu işlevleri Frankfurt'ta çalışır (`web/vercel.json`: `"regions": ["fra1"]`).
 - Frankfurt Türkiye dışında olduğu için bu, KVKK açısından **yurt dışına veri aktarımıdır** (bkz. "Eksikler").
@@ -248,7 +250,7 @@ Yönetici bir öğrenciyi ya da veliyi Supabase panelinden silerse yukarıdaki a
 ### Silinmeyenler
 
 Supabase Auth logları ve veritabanı yedekleri hesapla birlikte silinmez; ne kadar saklanacakları henüz ayarlanmadı.
-Tarayıcıdaki görünüm tercihi (localStorage) de cihazda kalır. Tek bir soruyu silme uygulamada yok.
+Çerez notunun kapatıldığı bilgisi (localStorage) de cihazda kalır. Tek bir soruyu silme uygulamada yok.
 
 ## 5. Yayına çıkmadan önce eksikler
 
@@ -266,21 +268,26 @@ Tarayıcıdaki görünüm tercihi (localStorage) de cihazda kalır. Tek bir soru
    - Çocuk hesabı açılırken o çocuk için bir açık rıza satırı. `create_child_account` rıza sürümü olmadan hesap
      açmaz; satır hesapla aynı işlemde yazılır.
    - Metin sürümü web uygulamasındaki `CONSENT_TEXT_VERSION` sabitidir (`web/src/lib/consent.ts`), şu an
-     `2026-12-taslak`.
+     `2026-12-taslak-2` (`2026-12-taslak` ile onaylayanlar yer tutucu sayfaları görmüştü).
 
    Hâlâ eksik olanlar:
    - **Rızanın geri alınması:** hesabı silmeden rızayı geri almanın bir yolu yok. Çocuğun hesabı silinince
      o çocuk için verilen rıza kaydı da silinir.
-   - **Sürüm, gerçek metinle bağlı değil:** metinler henüz yazılmadığı için kaydedilen sürüm bir taslak adı
-     (madde 3). Metin yayımlanınca ve her değiştiğinde `CONSENT_TEXT_VERSION` de değiştirilmeli. Veritabanı yalnızca
+   - **Sürüm, gerçek metinle bağlı değil:** metinler hukuki incelemeden geçmediği için kaydedilen sürüm bir
+     taslak adı (madde 3). Metin her değiştiğinde `CONSENT_TEXT_VERSION` de değiştirilmeli. Veritabanı yalnızca
      sürümün biçimini denetler, hangi sürümün geçerli olduğunu bilmez: Supabase Auth'a doğrudan istek atan biri
      biçimi doğru herhangi bir sürüm yazdırabilir.
    - **Gönüllü onayları:** gönüllü kayıt sayfası henüz olmadığı için gönüllünün onayları kaydedilmiyor; tablo
      şimdilik yalnızca veliler için.
    - **Var olan hesaplar:** bu değişiklikten önce açılan veli ve çocuk hesaplarının onay kaydı yok (yerel test
      verisi `supabase/seed.sql` dahil).
-3. **Aydınlatma metni ve gizlilik sayfası:** `/gizlilik` ve `/cerezler` şu an yer tutucu sayfalar. Veli,
-   okumadığı bir metni okuduğunu işaretlemiş oluyor.
+3. **Aydınlatma metni ve gizlilik sayfası:** `/gizlilik` ve `/cerezler` artık sitenin gerçekte ne yaptığını anlatıyor.
+   Hâlâ eksik olanlar:
+   - **Hukuki inceleme** yapılmadı; sayfalar bunu açıkça söylüyor.
+   - **İletişim adresi** boş: `web/src/lib/contact.ts` içindeki `CONTACT_EMAIL` doldurulmalı.
+   - **Kullanım koşulları** metni yok; veli kayıtta okumadığı bir metni okuduğunu işaretlemiş oluyor.
+   - **Açık rıza metni** (`tr.legal`, çocuk ekleme) sitede olmayan şeyler söylüyor: rızanın Ayarlar bölümünden geri
+     alınabildiğini, verilerin 30 gün içinde silindiğini ve gönüllünün sınıfı gördüğünü. Düzeltilmeli.
 4. **Saklama süreleri:** hiçbir veri için saklama süresi belirlenmedi. Uzun süre kullanılmayan hesaplar
    otomatik silinmiyor. Supabase Auth loglarının ve yedeklerin süresi de ayarlanmadı.
 5. **Bilgi ve kopya talebi:** KVKK'ya göre kişi, hakkında hangi verilerin tutulduğunu sorabilir. Bunun için bir
@@ -290,7 +297,7 @@ Tarayıcıdaki görünüm tercihi (localStorage) de cihazda kalır. Tek bir soru
    rumuzunu değiştirse de kurala uymayan bir ad kaydedilemez. Test: `supabase/tests/database/07_rumuz_kurali.sql`.
    Kural yalnızca öğrenci profillerine uygulanır: veli ve gönüllü adları için veritabanında hâlâ yalnızca "boş
    olamaz" kuralı var.
-7. **Yurt dışı aktarım:** veriler Frankfurt'ta tutulacağı için KVKK'nın yurt dışı aktarım kurallarına uygun bir
+7. **Yurt dışı aktarım:** veriler Frankfurt'ta tutulduğu için KVKK'nın yurt dışı aktarım kurallarına uygun bir
    hukuki dayanak gerekiyor. Supabase ve Vercel ile veri işleme sözleşmeleri de kontrol edilmeli. Bu konu hukuk
    açısından incelenmeli.
 8. **Gönüllü belgeleri:** öğrenci belgesi yükleme yapıldığında belgenin nerede tutulacağı, kimin göreceği ve

@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 
-import { LegalPlaceholder } from '@/components/LegalPlaceholder';
+import { LegalPage } from '@/components/LegalPage';
 import { tr } from '@/strings/tr';
 
-export const metadata: Metadata = { title: tr.legalPlaceholder.privacyTitle };
+const { privacy, cookies } = tr.legalPages;
+
+export const metadata: Metadata = { title: privacy.title };
 
 export default function PrivacyPage() {
-  return <LegalPlaceholder title={tr.legalPlaceholder.privacyTitle} />;
+  return <LegalPage {...privacy} related={{ href: '/cerezler', label: cookies.title }} />;
 }

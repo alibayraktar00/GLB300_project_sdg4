@@ -1,5 +1,4 @@
 import { render, screen, within } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Session } from '@/lib/session';
@@ -8,15 +7,17 @@ import { tr } from '@/strings/tr';
 import StudentTodayPage from './page';
 
 const sessionsQuery = { select: vi.fn(), gt: vi.fn(), order: vi.fn(), limit: vi.fn() };
-const from = vi.fn(() => sessionsQuery);
+const topicsQuery = { select: vi.fn(), order: vi.fn() };
+const progressQuery = { select: vi.fn(), eq: vi.fn() };
+const from = vi.fn((table: string) =>
+  table === 'topics' ? topicsQuery : table === 'topic_progress' ? progressQuery : sessionsQuery,
+);
+const requireRole = vi.fn();
+
+vi.mock('@/server/session', () => ({ requireRole: (...args: unknown[]) => requireRole(...args) }));
+vi.mock('@/components/SignOutButton', () => ({ SignOutButton: () => null }));
 
 vi.mock('@/server/supabase', () => ({ createSupabaseServerClient: async () => ({ from }) }));
-// RoleHome rolü denetler ve AppShell çizer (kendi testleri var); burada yalnızca içeriği sarar.
-vi.mock('@/components/RoleHome', () => ({
-  RoleHome: ({ appRole, children }: { appRole: string; children: ReactNode }) => (
-    <main data-role={appRole}>{children}</main>
-  ),
-}));
 
 const text = tr.studentToday;
 
@@ -38,6 +39,19 @@ function respond(result: { data: unknown; error: unknown }) {
   sessionsQuery.limit.mockResolvedValue(result);
 }
 
+function respondPlan(progress: { data: unknown; error: unknown }) {
+  topicsQuery.select.mockReturnValue(topicsQuery);
+  topicsQuery.order.mockResolvedValue({
+    data: [
+      { id: 1, title: 'Çarpanlar ve Katlar', eba_url: 'https://eba.gov.tr/1', eba_start_title: null, eba_start_url: null },
+      { id: 2, title: 'Üslü İfadeler', eba_url: 'https://eba.gov.tr/2', eba_start_title: null, eba_start_url: null },
+    ],
+    error: null,
+  });
+  progressQuery.select.mockReturnValue(progressQuery);
+  progressQuery.eq.mockResolvedValue(progress);
+}
+
 async function renderPage() {
   render(await StudentTodayPage());
 }
@@ -46,6 +60,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(new Date('2026-12-25T09:00:00Z'));
+  requireRole.mockResolvedValue({ id: 'o1', role: 'ogrenci', status: 'aktif', display_name: 'Elif' });
+  respondPlan({ data: [], error: null });
 });
 
 afterEach(() => vi.useRealTimers());
@@ -54,7 +70,7 @@ describe('Öğrencinin Bugün sayfası (/ogrenci/bugun): yaklaşan dersler', () 
   it('öğrenci rol sayfasıdır ve yalnızca henüz bitmemiş olabilecek dersleri ister', async () => {
     respond({ data: [], error: null });
     await renderPage();
-    expect(screen.getByRole('main')).toHaveAttribute('data-role', 'ogrenci');
+    expect(requireRole).toHaveBeenCalledWith('ogrenci');
     expect(from).toHaveBeenCalledWith('sessions');
     // En uzun ders 90 dakika: 07:30'dan önce başlayan ders bitmiştir.
     expect(sessionsQuery.gt).toHaveBeenCalledWith('starts_at', '2026-12-25T07:30:00.000Z');
@@ -95,5 +111,32 @@ describe('Öğrencinin Bugün sayfası (/ogrenci/bugun): yaklaşan dersler', () 
     respond({ data: null, error: { message: 'bağlantı yok' } });
     await renderPage();
     expect(screen.getByRole('alert')).toHaveTextContent(text.loadError);
+  });
+});
+
+describe('Öğrencinin Bugün sayfası: günlük hedef', () => {
+  it('öğrencinin kendi planındaki ilk bitmemiş üniteyi derslerin üstünde gösterir', async () => {
+    respond({ data: [], error: null });
+    respondPlan({
+      data: [
+        { topic_id: 2, missed: true, completed_at: null },
+        { topic_id: 1, missed: true, completed_at: '2026-12-20T10:00:00Z' },
+      ],
+      error: null,
+    });
+    await renderPage();
+    expect(progressQuery.eq).toHaveBeenCalledWith('student_id', 'o1');
+    expect(screen.getByText(tr.dailyGoal.unit('Üslü İfadeler'))).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('main')).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+    ).toEqual([tr.dailyGoal.title, text.sessionsTitle]);
+  });
+
+  it('plan okunamazsa yalnızca hedef bölümü hata gösterir, dersler görünür', async () => {
+    respond({ data: [], error: null });
+    respondPlan({ data: null, error: { message: 'bağlantı yok' } });
+    await renderPage();
+    expect(screen.getByRole('alert')).toHaveTextContent(tr.dailyGoal.loadError);
+    expect(screen.getByText(text.sessionsEmpty)).toBeInTheDocument();
   });
 });

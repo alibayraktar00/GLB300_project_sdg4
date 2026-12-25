@@ -26,9 +26,9 @@ const lower = (text: string) => text.toLocaleLowerCase('tr-TR');
 
 /**
  * Yasal metinlerin anahtarları `legal` ile başlar. Bunlar sağlık sözcüğü ve "kabul ediyorum" kurallarının bilinçli
- * istisnasıdır (KVKK gereği veli aydınlatması ve AR-1 açık rızası); yalnızca velinin ayrı ekranlarında gösterilir.
+ * istisnasıdır (KVKK gereği veli aydınlatması ve AR-1 açık rızası); yalnızca yasal ekranlarda gösterilir.
  */
-const isLegal = (entry: Entry) => entry.path.split('.').some((part) => part.startsWith('legal') && part !== 'legalPlaceholder');
+const isLegal = (entry: Entry) => entry.path.split('.').some((part) => part.startsWith('legal'));
 
 const entries = flatten(tr);
 

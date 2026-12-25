@@ -7,6 +7,7 @@ import { Icon } from '@/components/Icon';
 import { ProgressBar } from '@/components/ProgressBar';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EmptyState, ErrorState } from '@/components/StateViews';
+import { EbaLink } from '@/features/plan/EbaLink';
 import { planProgress, type TopicProgress } from '@/lib/catch-up-plan';
 import { formatPercent } from '@/lib/format';
 import { listOwnProgress } from '@/server/catch-up-plan';
@@ -34,16 +35,6 @@ async function loadPlan(studentId: string): Promise<{ topics: Topic[]; progress:
 }
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
-
-/** Dış bağlantı (EBA): yeni sekmede açılır; ekran okuyucu ünite adını ve yeni sekmeyi de duyar. */
-function EbaLink({ href, unit, children }: { href: string; unit: string; children: string }) {
-  return (
-    <ButtonLink href={href} external target="_blank" variant="text" icon="open_in_new">
-      {children}
-      <span className="sr-only">{` ${text.linkContext(unit)}`}</span>
-    </ButtonLink>
-  );
-}
 
 /** 1. adım: "Hangi konuları kaçırdın?" Tüm üniteler müfredat sırasıyla; şu an plandakiler işaretli gelir. */
 function ChooseTopics({

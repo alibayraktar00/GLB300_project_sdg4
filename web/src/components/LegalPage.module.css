@@ -1,0 +1,46 @@
+/* Gizlilik ve çerez sayfaları: tek sütun, okunaklı satır uzunluğu. Uzun çerez adları dar ekranda satır kırar. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  max-inline-size: var(--measure-content);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.body {
+  composes: bodyLg from '../styles/text.module.css';
+  margin: 0;
+}
+
+.notice {
+  composes: bodyLg from '../styles/text.module.css';
+  margin: 0;
+  padding: var(--space-lg);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-warning-container);
+  color: var(--color-on-warning-container);
+}
+
+.list {
+  composes: bodyLg from '../styles/text.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding-inline-start: var(--space-xl);
+  list-style: disc;
+}
+
+.links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}

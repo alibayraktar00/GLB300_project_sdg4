@@ -47,7 +47,7 @@ test.describe('ana sayfa: erişilebilirlik (axe), 4 tema', { tag: '@kisa' }, () 
     }
   });
 
-  test('gizlilik ve çerez sayfaları (yer tutucu) ihlalsiz ve altbilgiden ulaşılır', async ({ page }) => {
+  test('gizlilik ve çerez sayfaları ihlalsiz ve altbilgiden ulaşılır', async ({ page }) => {
     await dismissCookieNotice(page);
     await page.goto('/');
     await page.getByRole('link', { name: 'Gizlilik' }).click();
