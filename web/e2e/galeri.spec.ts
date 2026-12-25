@@ -145,7 +145,7 @@ test.describe('galeri açık sunucuda (GALLERY=on)', () => {
         return { left: r.left, top: r.top, height: r.height };
       }),
     );
-    expect(compactBoxes).toHaveLength(4);
+    expect(compactBoxes).toHaveLength(3);
     expect(new Set(compactBoxes.map((box) => Math.round(box.top))).size).toBe(1);
     for (const box of compactBoxes) expect(box.height).toBeGreaterThanOrEqual(64);
 
@@ -179,6 +179,27 @@ test.describe('galeri açık sunucuda (GALLERY=on)', () => {
     expect(wideInfo.navLeftOfMain).toBe(true);
     expect(wideInfo.width).toBeGreaterThanOrEqual(250);
   });
+
+  for (const [role, labels] of [
+    ['ogrenci', ['Bugün', 'Plan', 'Sorular']],
+    ['veli', ['Panel', 'Sorular', 'Dersler']],
+    ['gonullu', ['Pano', 'Sorular', 'Dersler']],
+  ] as const) {
+    test(`AppShell (${role}): 375 px telefonda menü tam sığar, üst çubukta simge yok`, { tag: '@kisa' }, async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 800 });
+      await dismissCookieNotice(page);
+      await page.goto(`/galeri?rol=${role}`);
+      expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+
+      const frame = page.getByRole('region', { name: /^Telefon/ });
+      const links = frame.getByRole('navigation').getByRole('link');
+      await expect(links).toHaveText([...labels]);
+      for (const link of await links.all()) {
+        expect(await link.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+      }
+      await expect(frame.getByRole('link', { name: /Bildirimler|Ayarlar/ })).toHaveCount(0);
+    });
+  }
 
   test('AppShell: gezinmede seçili hedef aria-current ile işaretli ve etiketler hep görünür', async ({ page }) => {
     await dismissCookieNotice(page);

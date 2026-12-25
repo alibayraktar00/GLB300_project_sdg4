@@ -42,8 +42,6 @@
   grid-area: header;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-md);
   padding: var(--space-sm) var(--space-lg);
   border-block-end: var(--line) solid var(--color-border-subtle);
   background-color: var(--color-surface-container);
@@ -62,30 +60,6 @@
 .brandName {
   composes: titleMd from '../styles/text.module.css';
   min-inline-size: 0;
-}
-
-.actions {
-  display: flex;
-  flex: none;
-  gap: var(--space-xs);
-}
-
-.action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: var(--tap-min);
-  min-block-size: var(--tap-min);
-  border: var(--line) solid transparent;
-  border-radius: var(--radius-md);
-  color: var(--color-on-surface-variant);
-  text-decoration: none;
-}
-
-@media (hover: hover) {
-  .action:hover {
-    background-color: var(--color-surface-high);
-  }
 }
 
 .nav {

@@ -16,9 +16,9 @@ export type RoleDestination = {
 /**
  * Rol bazlı ana gezinme (docs/ekran-akislari.md 1.2). Telefonda alt çubuk, geniş ekranda yan menü olur.
  *
- * - Öğrenci 4 hedef: az seçenek sakin arayüz demektir. Kütüphane ayrı hedef değil; Plan'dan açılır.
- * - Bildirimler ve Ayarlar hedef değildir, üst çubuktaki eylemlerdir (`roleActions`).
- * - Yönetici 5 hedef (asıl ekranı masaüstüdür).
+ * - Yalnızca sayfası olan hedefler yazılır (role-navigation.test.ts denetler); yeni sayfa eklenince hedefi de eklenir.
+ * - Öğrenci 3 hedef: az seçenek sakin arayüz demektir. Yaklaşan dersler Bugün sayfasındadır.
+ * - Yönetici sayfaları henüz yok; bu menü şimdilik yalnızca galeride görünür.
  */
 export function roleDestinations(role: AppRole): RoleDestination[] {
   switch (role) {
@@ -27,21 +27,18 @@ export function roleDestinations(role: AppRole): RoleDestination[] {
         { path: '/ogrenci/bugun', label: tr.nav.today, icon: 'wb_sunny' },
         { path: '/ogrenci/plan', label: tr.nav.plan, icon: 'event_note' },
         { path: '/ogrenci/sorular', label: tr.nav.questions, icon: 'forum' },
-        { path: '/ogrenci/dersler', label: tr.nav.lessons, icon: 'videocam' },
       ];
     case 'veli':
       return [
         { path: '/veli/panel', label: tr.nav.guardianHome, icon: 'dashboard' },
         { path: '/veli/sorular', label: tr.nav.questions, icon: 'forum' },
         { path: '/veli/dersler', label: tr.nav.lessons, icon: 'videocam' },
-        { path: '/veli/hesap', label: tr.nav.account, icon: 'manage_accounts' },
       ];
     case 'gonullu':
       return [
         { path: '/gonullu/pano', label: tr.nav.volunteerHome, icon: 'dashboard' },
-        { path: '/gonullu/ogrenciler', label: tr.nav.students, icon: 'groups' },
+        { path: '/gonullu/sorular', label: tr.nav.questions, icon: 'forum' },
         { path: '/gonullu/dersler', label: tr.nav.lessons, icon: 'videocam' },
-        { path: '/gonullu/takvim', label: tr.nav.calendar, icon: 'calendar_month' },
       ];
     case 'yonetici':
       return [
@@ -52,11 +49,6 @@ export function roleDestinations(role: AppRole): RoleDestination[] {
         { path: '/yonetici/denetim', label: tr.nav.audit, icon: 'fact_check' },
       ];
   }
-}
-
-/** Üst çubuk eylemleri: Bildirimler (O3) ve Ayarlar (O4). Hedef değil, eylemdir. */
-export function roleActions(role: AppRole): { notifications: string; settings: string } {
-  return { notifications: `/${role}/bildirimler`, settings: `/${role}/ayarlar` };
 }
 
 export const ROLE_LABELS: Record<AppRole, string> = {

@@ -496,8 +496,6 @@ export const tr = {
 
   shell: {
     navLabel: 'Ana gezinme',
-    notifications: 'Bildirimler',
-    settings: 'Ayarlar',
     pageActions: 'Sayfa eylemleri',
   },
 
@@ -507,10 +505,7 @@ export const tr = {
     questions: 'Sorular',
     lessons: 'Dersler',
     guardianHome: 'Panel',
-    account: 'Hesap',
     volunteerHome: 'Pano',
-    students: 'Öğrenciler',
-    calendar: 'Takvim',
     applications: 'Başvurular',
     matching: 'Eşleştirme',
     reports: 'Şikayetler',

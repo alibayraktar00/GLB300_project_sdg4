@@ -1,14 +1,17 @@
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { navIconPaths } from '@/components/icons/icon-paths';
 
-import { APP_ROLES, roleActions, roleDestinations } from './role-navigation';
+import { APP_ROLES, roleDestinations } from './role-navigation';
 
 describe('rol bazlı ana gezinme (docs/ekran-akislari.md 1.2)', () => {
   it('rol başına hedefler ve etiketler', () => {
-    expect(roleDestinations('ogrenci').map((d) => d.label)).toEqual(['Bugün', 'Plan', 'Sorular', 'Dersler']);
-    expect(roleDestinations('veli').map((d) => d.label)).toEqual(['Panel', 'Sorular', 'Dersler', 'Hesap']);
-    expect(roleDestinations('gonullu').map((d) => d.label)).toEqual(['Pano', 'Öğrenciler', 'Dersler', 'Takvim']);
+    expect(roleDestinations('ogrenci').map((d) => d.label)).toEqual(['Bugün', 'Plan', 'Sorular']);
+    expect(roleDestinations('veli').map((d) => d.label)).toEqual(['Panel', 'Sorular', 'Dersler']);
+    expect(roleDestinations('gonullu').map((d) => d.label)).toEqual(['Pano', 'Sorular', 'Dersler']);
     expect(roleDestinations('yonetici').map((d) => d.label)).toEqual([
       'Başvurular',
       'Eşleştirme',
@@ -18,9 +21,12 @@ describe('rol bazlı ana gezinme (docs/ekran-akislari.md 1.2)', () => {
     ]);
   });
 
-  it('öğrenci 4 hedef (az seçenek, sakin arayüz); Kütüphane ayrı hedef değil', () => {
-    expect(roleDestinations('ogrenci')).toHaveLength(4);
-    expect(roleDestinations('ogrenci').some((d) => /kütüphane/i.test(d.label))).toBe(false);
+  // Yönetici sayfaları henüz yok; eklendiğinde 'yonetici' de bu listeye girer.
+  it.each(['ogrenci', 'veli', 'gonullu'] as const)('%s: her hedefin sayfası vardır (404 veren bağlantı yok)', (role) => {
+    for (const destination of roleDestinations(role)) {
+      const page = path.join(process.cwd(), 'src/app', destination.path, 'page.tsx');
+      expect(existsSync(page), destination.path).toBe(true);
+    }
   });
 
   it('etiketler kısa (en çok 10 harf): alt gezinme etiketleri dar telefonda sığmalı', () => {
@@ -43,8 +49,7 @@ describe('rol bazlı ana gezinme (docs/ekran-akislari.md 1.2)', () => {
     }
   });
 
-  it('Bildirimler ve Ayarlar hedef değil, üst çubuk eylemidir', () => {
-    expect(roleActions('veli')).toEqual({ notifications: '/veli/bildirimler', settings: '/veli/ayarlar' });
+  it('Bildirimler ve Ayarlar hedef değildir', () => {
     for (const role of APP_ROLES) {
       expect(roleDestinations(role).some((d) => /bildirim|ayar/i.test(d.label))).toBe(false);
     }
