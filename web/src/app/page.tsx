@@ -1,3 +1,4 @@
+import { Banner } from '@/components/Banner';
 import { BrandMark } from '@/components/BrandMark';
 import { ButtonLink } from '@/components/Button';
 import { HomeSections } from '@/components/HomeSections';
@@ -9,15 +10,24 @@ import { tr } from '@/strings/tr';
 
 import styles from './page.module.css';
 
+type PageProps = { searchParams: Promise<{ hesap?: string | string[] }> };
+
 /**
  * Açılış ekranı: "Veliyim / Gönüllüyüm / Öğrenciyim" (docs/ekran-akislari.md, O1).
  * Oturum varsa rolün ana sayfasına yönlendirme Faz A'da eklenecek.
+ * Veli hesabını silince buraya `?hesap=silindi` ile gelir ve sonucu görür.
  */
-export default function HomePage() {
+export default async function HomePage({ searchParams }: PageProps) {
+  const { hesap } = await searchParams;
   const showGalleryLink = isGalleryEnabled(process.env);
 
   return (
     <PublicPage>
+      {hesap === 'silindi' ? (
+        <div className={styles.result}>
+          <Banner tone="success">{tr.accountDeletion.parent.success}</Banner>
+        </div>
+      ) : null}
       <div className={styles.layout}>
         <div className={styles.intro}>
           <BrandMark size="large" />

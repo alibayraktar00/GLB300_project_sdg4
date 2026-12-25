@@ -1,10 +1,20 @@
 import type { Metadata } from 'next';
 
-import { LegalPlaceholder } from '@/components/LegalPlaceholder';
+import { LegalPage } from '@/components/LegalPage';
 import { tr } from '@/strings/tr';
 
-export const metadata: Metadata = { title: tr.legalPlaceholder.cookiesTitle };
+const { privacy, cookies, terms } = tr.legalPages;
+
+export const metadata: Metadata = { title: cookies.title };
 
 export default function CookiesPage() {
-  return <LegalPlaceholder title={tr.legalPlaceholder.cookiesTitle} />;
+  return (
+    <LegalPage
+      {...cookies}
+      related={[
+        { href: '/gizlilik', label: privacy.title },
+        { href: '/kosullar', label: terms.title },
+      ]}
+    />
+  );
 }

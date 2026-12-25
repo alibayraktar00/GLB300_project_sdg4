@@ -37,10 +37,12 @@ select is((select file_size_limit from storage.buckets where id = 'soru-fotograf
   'kova en çok 5 MB kabul eder');
 select is((select allowed_mime_types from storage.buckets where id = 'soru-fotograflari'),
   array['image/jpeg', 'image/png', 'image/webp'], 'kova yalnızca JPEG, PNG ve WebP kabul eder');
-select is((select count(*)::int from pg_policies
+-- Tek silme kuralı velinindir (20261225200000_account_deletion.sql; davranışı 13_hesap_silme.sql'de sınanır).
+select is((select array_agg(cmd || ' ' || policyname)::text from pg_policies
            where schemaname = 'storage' and tablename = 'objects' and cmd in ('UPDATE', 'DELETE', 'ALL')
              and (coalesce(qual, '') || coalesce(with_check, '')) like '%soru-fotograflari%'),
-  0, 'soru fotoğrafları için güncelleme ya da silme kuralı yoktur');
+  array['DELETE soru-fotograflari: veli çocuklarının fotoğraflarını siler']::text,
+  'soru fotoğrafları için güncelleme kuralı yoktur; tek silme kuralı velinin kuralıdır');
 
 set local role authenticated;
 

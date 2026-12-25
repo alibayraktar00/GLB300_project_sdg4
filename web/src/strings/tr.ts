@@ -4,8 +4,8 @@
  *
  * Yazım kuralları (docs/tasarim-sistemi.md 11): ünlem işareti yok; baskı ve suçlama yok; hata mesajı edilgen
  * ve nötr; öğrenci metinlerinde hastalık, engel, tedavi, sağlık sözcüğü geçmez. Yasal metinler bu kuralın
- * bilinçli istisnasıdır; anahtarları `legal` ile başlar ve yalnızca velinin ayrı yasal ekranlarında
- * gösterilir (tests/tasarim-kurallari.test.ts denetler).
+ * bilinçli istisnasıdır; anahtarları `legal` ile başlar ve yalnızca yasal ekranlarda (velinin rıza ekranı,
+ * gizlilik ve çerez sayfaları) gösterilir (tests/tasarim-kurallari.test.ts denetler).
  */
 export const tr = {
   appName: 'Eğitim Köprüsü',
@@ -72,6 +72,34 @@ export const tr = {
     sessionsTitle: 'Yaklaşan derslerin',
     sessionsEmpty: 'Planlanmış ders yok. Gönüllün ders planlayınca burada görünecek.',
     loadError: 'Dersler şu anda yüklenemedi. Biraz sonra tekrar deneyebilirsin.',
+  },
+
+  /** Bugün sayfasındaki günlük hedef. Cevap kaydedilmez ve sunucuya gönderilmez (DailyGoalSection). */
+  dailyGoal: {
+    title: 'Bugünkü hedefin',
+    unit: (title: string) => `Sıradaki ünite: ${title}`,
+    question: 'Bugün nasıl hissediyorsun?',
+    questionHelp: 'Seçince hedefin aşağıda görünür. Cevabın kaydedilmez.',
+    good: {
+      choice: 'İyiyim',
+      title: 'Yaklaşık 1 saat, 3 küçük adım',
+      watch: "Konuyu EBA'da izle (yaklaşık 25 dakika).",
+      solve: 'Bu üniteden birkaç soru çöz (yaklaşık 25 dakika).',
+      ask: 'Takıldığın bir soru olursa fotoğrafını gönder (yaklaşık 10 dakika).',
+      askLink: 'Sorularım sayfasını aç',
+      note: 'Adımlar arasında mola verebilirsin. Üniteyi bitirince Plan sayfasında işaretleyebilirsin.',
+    },
+    tired: {
+      choice: 'Bugün yorgunum',
+      title: '5 dakikalık tekrar',
+      review: "EBA'da bu ünitenin özetine 5 dakika göz at.",
+      enough: 'Bugün için bu kadarı yeter. Dinlenmek de çalışmanın bir parçası.',
+    },
+    noPlan: 'Günlük hedefin planından oluşur. Önce kaçırdığın üniteleri seçelim.',
+    noPlanLink: 'Planımı oluştur',
+    finished: 'Tebrikler, planındaki bütün üniteleri bitirdin. Emeğinle gurur duyabilirsin.',
+    finishedLink: 'Planıma bak',
+    loadError: 'Hedefin şu anda yüklenemedi. Biraz sonra tekrar deneyebilirsin.',
   },
 
   tutorSessions: {
@@ -162,7 +190,8 @@ export const tr = {
     passwordHelp: 'En az 10 karakter; harf ve rakam içermeli.',
     readNotice: 'Aydınlatma metnini okudum, anladım',
     readTerms: 'Kullanım koşullarını okudum',
-    legalLinks: 'Metinlere sayfanın altındaki bağlantılardan ulaşılır.',
+    noticeLink: 'Aydınlatma metnini oku (yeni sekmede açılır)',
+    termsLink: 'Kullanım koşullarını oku (yeni sekmede açılır)',
     submit: 'Devam et',
     otpTitle: 'E-postanı doğrula',
     otpIntro: 'E-posta adresine 6 haneli bir kod gönderildi. Kodu yazınca hesabın açılır.',
@@ -194,6 +223,53 @@ export const tr = {
     /** Yalnızca yüzde gösterilir; hangi ünitenin ne zaman bittiği gösterilmez (öğrenci geri bildirimi, hafta 7). */
     planProgress: (percent: string) => `Plan ilerlemesi: ${percent}`,
     planNotStarted: 'Plan ilerlemesi: henüz plan oluşturulmadı',
+  },
+
+  /** Hesap silme (veli paneli). Listeler veritabanındaki cascade bağlarıyla aynı olmalı (docs/kvkk-veri.md bölüm 4). */
+  accountDeletion: {
+    confirmWord: 'SİL',
+    confirmLabel: 'Onaylamak için SİL yaz',
+    irreversible: 'Bu işlem geri alınamaz.',
+    deleting: 'Siliniyor',
+    child: {
+      title: 'Çocuğun hesabını sil',
+      /** Yalnızca ekran okuyucu: birden çok çocukta düğmeleri ayırır. */
+      context: (nickname: string) => `(${nickname})`,
+      lead: (nickname: string) => `${nickname} için şunlar silinir:`,
+      items: [
+        'Giriş hesabı: kullanıcı adı ve şifre',
+        'Rumuzu ve öğrenci kaydı',
+        'Gönderdiği bütün soru fotoğrafları',
+        'Soruları, notları ve gönüllülerin cevapları',
+        'Telafi planı ve ilerlemesi',
+        'Planlanmış ve geçmiş ders kayıtları',
+        'Gönüllüyle eşleşmesi',
+        'Bu çocuk için verdiğin açık rızanın kaydı',
+      ],
+      submit: 'Hesabı kalıcı olarak sil',
+      success: 'Çocuğun hesabı ve verileri silindi.',
+    },
+    parent: {
+      title: 'Hesabımı sil',
+      lead: 'Hesabını silersen şunlar silinir:',
+      items: [
+        'Kendi hesabın: adın, e-posta adresin ve şifren',
+        'Verdiğin onayların kayıtları',
+        'Bütün çocuklarının giriş hesapları, rumuzları ve öğrenci kayıtları',
+        'Çocuklarının gönderdiği bütün soru fotoğrafları',
+        'Çocuklarının soruları, notları ve gönüllülerin cevapları',
+        'Çocuklarının telafi planları, ders kayıtları ve gönüllü eşleşmeleri',
+      ],
+      submit: 'Hesabımı kalıcı olarak sil',
+      success: 'Hesabınız ve çocuklarınızın verileri silindi.',
+    },
+    errors: {
+      confirm: 'Silmek için kutuya SİL yazılmalı.',
+      photos:
+        'Fotoğrafların tamamı silinemedi, bu yüzden hesap silinmedi. Bazı fotoğraflar silinmiş olabilir. Biraz sonra tekrar dene.',
+      account: 'Fotoğraflar silindi ama hesap silinemedi. Biraz sonra tekrar dene.',
+      unavailable: 'Silme işlemi tamamlanamadı. Sayfayı yenileyip tekrar dene.',
+    },
   },
 
   volunteer: {
@@ -363,7 +439,8 @@ export const tr = {
   },
 
   /**
-   * Yasal metinler (hukuk belgesi docs/hukuk/acik-riza-veli.md §3). `legal` öneki: sağlık sözcüğü kuralının
+   * Yasal metinler (açık rıza). Yalnızca sitenin gerçekten yaptığını anlatır; gönüllünün
+   * gördükleri RLS kurallarından gelir (docs/kvkk-veri.md bölüm 2). Değişince `CONSENT_TEXT_VERSION` da değişir. `legal` öneki: sağlık sözcüğü kuralının
    * bilinçli istisnasıdır; yalnızca velinin ayrı rıza ekranında gösterilir.
    */
   legal: {
@@ -371,11 +448,14 @@ export const tr = {
     ar1Intro: (nickname: string) =>
       `Çocuğun dolaylı olarak sağlık durumuna işaret edebilecek verileri (${nickname})`,
     ar1Points: [
-      'Platform, derslere ara vermek zorunda kalan öğrencilere yöneliktir. Çocuğunun platformu kullanması, derslere ara verdiği tarih aralığı ve soru-cevaplarında kendiliğinden yazabileceği ya da fotoğraflarında görünebilecek bilgiler, dolaylı olarak bir sağlık durumuna işaret edebilir.',
-      'Platform hastalık, tanı veya engel bilgisi sormaz ve toplamaz. Arayüzde sağlık bilgisi paylaşılmaması önerilir.',
-      'Bu veriler yalnızca telafi planı, soru-cevap ve gönüllü desteği sunmak için işlenir. Çocuğunla eşleşen gönüllü yalnızca rumuzunu, sınıfını ve sorularını görür; derslere ara verdiği tarihleri görmez.',
-      'Bu rıza olmadan çocuğun için hesap açılamaz, çünkü bu işleme hizmetten ayrılamaz.',
-      'Rızanı istediğin zaman Ayarlar bölümünden geri alabilirsin. Geri aldığında çocuğunun hesabı kapatılır ve verileri en geç 30 gün içinde silinir. Güvenlik kayıtları gizlilik politikasında belirtilen süre boyunca saklanabilir.',
+      'Site, derslere ara vermek zorunda kalan öğrenciler içindir. Çocuğunun siteyi kullanması, kaçırdığını işaretlediği üniteler ve soru notlarında ya da fotoğraflarında görünebilecek bilgiler dolaylı olarak bir sağlık durumuna işaret edebilir.',
+      'Site hastalık, tanı ya da engel bilgisi sormaz. “Bugün nasıl hissediyorsun?” sorusunun cevabı kaydedilmez ve bize gönderilmez. Notların ve fotoğrafların içeriği otomatik olarak denetlenmez; bunlarda sağlık bilgisi paylaşılmamalıdır.',
+      'Bu veriler telafi planı, soru-cevap, dersler ve gönüllü desteği için kullanılır.',
+      'Çocuğuna atanan gönüllü şunları görebilir: rumuzu, hesabının durumu ve açılış tarihi, bütün soruları (fotoğraf, not, zaman ve durum), bu sorulara yazılan cevaplar ve kendi planladığı dersler.',
+      'Gönüllü çocuğunun kullanıcı adını, kayıtlı sınıfını, velisini ve telafi planını göremez. Site yalnızca 8. sınıflar için olduğundan çocuğunun 8. sınıfta olduğunu bilir.',
+      'Supabase projesinin yöneticisi olan ekip üyeleri bütün kayıtları ve fotoğrafları görebilir.',
+      'Bu rıza olmadan çocuğun için hesap açılamaz.',
+      'Rızanı sona erdirmek için Panel sayfasındaki “Çocuğun hesabını sil” bölümünden çocuğunun hesabını silersin. Hesap ve verileri hemen silinir; bu işlem geri alınamaz. Veritabanı yedekleri ve Supabase’in teknik kayıtları bu silmenin kapsamında değildir.',
     ],
     ar1Representative: (nickname: string) =>
       `${nickname} adlı çocuğun velisi veya vasisi (yasal temsilcisi) olduğumu beyan ederim.`,
@@ -449,6 +529,7 @@ export const tr = {
     label: 'Site altbilgisi',
     privacy: 'Gizlilik',
     cookies: 'Çerezler',
+    terms: 'Koşullar',
   },
 
   /** `cerez-politikasi.md` §1 sonuç 3: bilgilendirme notu; tek düğme "Tamam", "Kabul et" yok. */
@@ -460,11 +541,232 @@ export const tr = {
     ok: 'Tamam',
   },
 
-  /** Yasal sayfalar (`legal_documents`, Faz A) hazır olana kadar yer tutucu. */
-  legalPlaceholder: {
-    privacyTitle: 'Gizlilik Politikası',
-    cookiesTitle: 'Çerez ve Cihaz Belleği Politikası',
-    body: 'Bu metin yayına hazırlanıyor. Yayımlandığında bu sayfada okunabilecek.',
+  /**
+   * `/gizlilik`, `/cerezler` ve `/kosullar`. Yalnızca docs/kvkk-veri.md'de yazanı ve kodun yaptığını anlatır; ikisi birlikte
+   * güncellenir. Olmayan bir özellik ya da hak yazılmaz. Metin değişince `CONSENT_TEXT_VERSION` da değişir.
+   */
+  legalPages: {
+    noticeTitle: 'Bu bir öğrenci projesidir.',
+    notice:
+      'Bu metni proje ekibi yazdı; hukuki incelemeden geçmedi. Metin, sitenin 25 Aralık 2026 tarihindeki hâlini anlatır.',
+    contactTitle: 'Bize ulaş',
+    contact:
+      'Bu site bir öğrenci projesinin test sürümüdür. Soruların için veya uygunsuz bir şey görürsen seni teste davet eden ekip üyesine yaz.',
+    privacy: {
+      title: 'Gizlilik Politikası',
+      intro:
+        'Eğitim Köprüsü, derslerine ara vermek zorunda kalan 8. sınıf öğrencilerine gönüllülerle destek olur. Burada hangi bilgileri sakladığımızı, neden sakladığımızı, kimin gördüğünü ve nasıl silebileceğini okuyabilirsin.',
+      sections: [
+        {
+          title: 'Neleri saklıyoruz',
+          items: [
+            {
+              term: 'Veli',
+              text: 'adın, e-posta adresin, hesabının durumu ve açılış tarihi, verdiğin onayların türü, metin sürümü ve zamanı.',
+            },
+            {
+              term: 'Çocuk',
+              text: 'rumuzu, kullanıcı adı, sınıfı, hesabının durumu ve açılış tarihi, hangi veliye bağlı olduğu. Gerçek adı ve e-posta adresi istenmez.',
+            },
+            {
+              term: 'Gönüllü',
+              text: 'adı, e-posta adresi, üniversitesi, hesabının durumu ve açılış tarihi, öğrenci belgesinin doğrulanıp doğrulanmadığı ve hangi öğrencilerle çalıştığı. Belgenin kendisi saklanmaz.',
+            },
+            {
+              term: 'Şifreler',
+              text: 'yalnızca geri çevrilemeyen bir özeti saklanır; şifrenin kendisi saklanmaz.',
+            },
+            {
+              term: 'Sorular',
+              text: 'çocuğun gönderdiği fotoğraf, yazdığı not, gönderme zamanı, sorunun durumu, gönüllünün cevabı ve cevabın zamanı.',
+            },
+            {
+              term: 'Telafi planı',
+              text: 'çocuğun kaçırdığını işaretlediği üniteler ve bitirdiği zaman.',
+            },
+            {
+              term: 'Dersler',
+              text: 'dersin zamanı, süresi, Google Meet ya da Zoom bağlantısı ve yapılıp yapılmadığı. Derslerin görüntüsünü ve sesini saklamayız.',
+            },
+            {
+              term: 'Teknik kayıtlar',
+              text: 'giriş sistemimiz Supabase; son giriş zamanı, IP adresi ve tarayıcı bilgisi gibi kayıtlar tutar.',
+            },
+          ],
+        },
+        {
+          title: 'Neleri saklamıyoruz',
+          items: [
+            { text: 'Çocuğun doğum tarihini, okulunu, adresini, telefonunu ya da T.C. kimlik numarasını sormayız.' },
+            {
+              text: 'Sağlık bilgisi sormayız. Çocuğun Bugün sayfasındaki “Bugün nasıl hissediyorsun?” sorusuna verdiği cevap kaydedilmez ve bize gönderilmez.',
+            },
+            {
+              text: 'Fotoğraf gönderilmeden önce tarayıcıda yeniden kaydedilir; içindeki konum, cihaz ve çekim tarihi bilgisi silinir. Dosyanın özgün adı da saklanmaz.',
+            },
+          ],
+          outro:
+            'Notların, cevapların ve fotoğrafların içeriğini otomatik olarak denetlemiyoruz. Bu yüzden bunlarda ad, okul, telefon ya da sağlık bilgisi paylaşma.',
+        },
+        {
+          title: 'Neden saklıyoruz',
+          items: [
+            { term: 'E-posta, kullanıcı adı ve şifre', text: 'giriş yapabilmen ve e-posta adresinin doğrulanması için.' },
+            { term: 'Ad ve rumuz', text: 'sitede sana ve çocuğuna nasıl sesleneceğimizi bilmek için.' },
+            { term: 'Onay kayıtları', text: 'hangi metni ne zaman onayladığını bilmek için.' },
+            {
+              term: 'Sorular, telafi planı ve dersler',
+              text: 'çocuğun çalışmasını planlamak, sorularını cevaplamak ve dersleri düzenlemek için.',
+            },
+            {
+              term: 'Üniversite, belge ve eşleşme bilgisi',
+              text: 'gönüllüleri kontrol etmek ve her gönüllünün yalnızca kendi öğrencisini görmesini sağlamak için.',
+            },
+          ],
+          outro: 'Sitede reklam, analiz ya da izleme aracı yoktur.',
+        },
+        {
+          title: 'Kim görür',
+          items: [
+            {
+              term: 'Veli',
+              text: 'kendi bilgilerini ve yalnızca kendi çocuklarının rumuzunu, kullanıcı adını, sınıfını, sorularını, cevaplarını ve derslerini. Telafi planından panelde yalnızca ilerleme yüzdesi gösterilir.',
+            },
+            { term: 'Öğrenci', text: 'yalnızca kendi bilgilerini, sorularını, planını ve derslerini.' },
+            {
+              term: 'Gönüllü',
+              text: 'yalnızca kendisine atanan öğrencinin rumuzunu, hesabının durumunu ve açılış tarihini, sorularını, fotoğraflarını, notlarını, cevaplarını ve kendi planladığı dersleri. Öğrencinin kullanıcı adını, kayıtlı sınıfını, velisini ve telafi planını göremez.',
+            },
+            {
+              term: 'Proje ekibi',
+              text: 'Supabase projesinin yöneticileri bütün kayıtları ve fotoğrafları görebilir. Şifreleri göremezler.',
+            },
+          ],
+          outro:
+            'Başka veliler, başka öğrenciler, atanmamış gönüllüler ve giriş yapmamış ziyaretçiler bu bilgileri göremez. Fotoğraflar herkese açık değildir; her biri 120 saniye geçerli, geçici bir bağlantıyla gösterilir.',
+        },
+        {
+          title: 'Bilgiler nerede durur',
+          items: [
+            {
+              term: 'Supabase',
+              text: 'veritabanı, giriş sistemi ve soru fotoğrafları Almanya, Frankfurt bölgesindedir (eu-central-1).',
+            },
+            { term: 'Vercel', text: 'web sitesini yayınlar; sunucu işlevleri Frankfurt bölgesinde çalışır.' },
+          ],
+          outro:
+            'Yani bilgiler Türkiye dışında saklanır. Google Meet, Zoom ve EBA ayrı sitelerdir; bağlantılarını açtığında onların kendi kuralları geçerlidir.',
+        },
+        {
+          title: 'Hesap nasıl silinir',
+          intro:
+            'Hesabı aktif olan veli, Panel sayfasında bir çocuğunun hesabını (“Çocuğun hesabını sil”) ya da kendi hesabını bütün çocuklarınınkiyle birlikte (“Hesabımı sil”) silebilir. Onaylamak için SİL yazması gerekir.',
+          items: [
+            { text: 'Önce çocuğun gönderdiği bütün fotoğraflar silinir. Fotoğraflar silinemezse işlem durur ve hesap silinmez.' },
+            {
+              text: 'Sonra giriş hesabı, profil, sorular, notlar, cevaplar, telafi planı, dersler, gönüllü eşleşmesi ve o hesaba ait onay kayıtları silinir.',
+            },
+            { text: 'Silme hemen yapılır ve geri alınamaz.' },
+            { text: 'Veritabanı yedekleri ve Supabase’in teknik kayıtları hesapla birlikte silinmez.' },
+          ],
+          outro:
+            'Öğrenci ve gönüllü kendi hesabını siteden silemez. Gönüllü hesabını proje ekibi siler; gönüllünün yazdığı cevaplar kalır ama kimin yazdığı bilgisi silinir.',
+        },
+        {
+          title: 'Henüz hazır olmayanlar',
+          items: [
+            { text: 'Bilgilerin ne kadar süre saklanacağı henüz belirlenmedi. Kullanılmayan hesaplar kendiliğinden silinmez.' },
+            { text: 'Bilgilerinin bir kopyasını indirebileceğin bir sayfa yok.' },
+            { text: 'Tek bir soruyu ya da fotoğrafı silmek için bir düğme yok.' },
+            { text: 'Çocuğun için verdiğin açık rızayı yalnızca hesabını silerek sona erdirebilirsin.' },
+          ],
+        },
+      ],
+    },
+    terms: {
+      title: 'Kullanım Koşulları',
+      intro:
+        'Eğitim Köprüsü deneme sürümündedir. Derslerine ara vermek zorunda kalan 8. sınıf öğrencilerine gönüllü üniversite öğrencileriyle matematikte destek olmayı amaçlar.',
+      sections: [
+        {
+          title: 'Deneme sürümü ne demek',
+          items: [
+            { text: 'Sitede hatalar olabilir; site değişebilir, durabilir ya da kapanabilir.' },
+            { text: 'Her öğrenciye gönüllü bulunacağına ya da her soruya cevap geleceğine söz veremeyiz.' },
+            { text: 'Cevapları gönüllüler yazar. Cevaplarda hata olabilir.' },
+          ],
+        },
+        {
+          title: 'Okulun ve doktorun yerini tutmaz',
+          items: [
+            { text: 'Site okulun, öğretmenin ya da resmî eğitimin yerine geçmez.' },
+            { text: 'Site ve gönüllüler sağlık tavsiyesi vermez. Sağlıkla ilgili sorular için doktora başvur.' },
+          ],
+        },
+        {
+          title: 'Hesaplar',
+          items: [
+            { text: 'Çocuğun hesabını yalnızca velisi ya da vasisi açar. Çocuk kendi başına kayıt olamaz.' },
+            { text: 'Şifreyi çocuğa velisi verir. Şifreler başka kimseyle paylaşılmamalıdır.' },
+            { text: 'Veli, çocuğunun hesabını ya da kendi hesabını Panel sayfasından silebilir.' },
+          ],
+        },
+        {
+          title: 'İletişim bilgisi paylaşmak yasak',
+          items: [
+            {
+              text: 'Soru notlarında, fotoğraflarda, cevaplarda ve derslerde telefon numarası, adres, e-posta adresi ya da sosyal medya hesabı paylaşma ve isteme.',
+            },
+            { text: 'Soru fotoğrafında çocuğun yüzü, adı ya da okul bilgisi görünmemelidir.' },
+            { text: 'Dersler için yalnızca sitede paylaşılan Google Meet ya da Zoom bağlantısı kullanılır.' },
+          ],
+          outro: 'Notları, fotoğrafları ve cevapları otomatik olarak denetlemiyoruz. Uygunsuz bir şey görürsen bize yaz.',
+        },
+      ],
+    },
+    cookies: {
+      title: 'Çerez ve Cihaz Belleği Politikası',
+      intro:
+        'Çerez, sitenin tarayıcına kaydettiği küçük bir bilgidir. Bu site yalnızca çalışması için gereken çerezleri kullanır.',
+      sections: [
+        {
+          title: 'Kullandığımız çerezler',
+          items: [
+            {
+              term: 'Oturum çerezi (sb-…-auth-token)',
+              text: 'giriş yaptığında oturumunu açık tutar; uzunsa birkaç parçaya bölünür. Tarayıcı kapanınca silinir. “Bu cihazda oturumum açık kalsın” seçeneğini açarsan en fazla 30 gün kalır. Çıkış yapınca silinir.',
+            },
+            {
+              term: 'Oturum tercihi (ek-kalici-oturum)',
+              text: 'yalnızca “Bu cihazda oturumum açık kalsın” seçeneğini açarsan yazılır ve 30 gün kalır. Çıkış yapınca silinir.',
+            },
+            {
+              term: 'E-posta doğrulama çerezleri (sb-…-code-verifier)',
+              text: 'veli hesabı açılırken, e-postadaki doğrulama bağlantısını güvenle tamamlamak için yazılır. En geç tarayıcı kapanınca silinirler.',
+            },
+          ],
+          outro: 'Bu çerezleri sayfadaki kodlar okuyamaz; yalnızca sitenin sunucusu okur.',
+        },
+        {
+          title: 'Cihaz belleği',
+          items: [
+            {
+              term: 'Çerez notu (ek-cerez-bilgi)',
+              text: 'sayfanın altındaki çerez notunda “Tamam” düğmesine bastığını hatırlar, böylece not yeniden çıkmaz. Tarayıcının site verilerini silene kadar cihazında kalır ve bize gönderilmez.',
+            },
+          ],
+        },
+        {
+          title: 'Kullanmadıklarımız',
+          intro: 'Reklam, analiz ya da izleme çerezi kullanmıyoruz.',
+        },
+        {
+          title: 'Çerezler nasıl silinir',
+          intro:
+            'Çıkış yaptığında oturum çerezleri silinir. Hepsini tarayıcının ayarlarından da silebilirsin; o zaman yeniden giriş yapman gerekir.',
+        },
+      ],
+    },
   },
 
   form: {

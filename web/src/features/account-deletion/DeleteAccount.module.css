@@ -1,0 +1,63 @@
+/* Hesap silme: açılır bölüm ve onay formu. Tek sütun; dar ekranda uzun metinler satır kırar. */
+.details {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  composes: labelLg from '../../styles/text.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-block-size: var(--tap-min);
+  color: var(--color-error);
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.marker {
+  flex: none;
+}
+
+.details[open] .marker {
+  transform: rotate(90deg);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--line) solid var(--color-border-error);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-lowest);
+  color: var(--color-on-surface);
+}
+
+.lead {
+  composes: titleSm from '../../styles/text.module.css';
+  margin: 0;
+}
+
+.list {
+  composes: bodyMd from '../../styles/text.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding-inline-start: var(--space-xl);
+  list-style: disc;
+}
+
+.warning {
+  composes: bodyMd from '../../styles/text.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin: 0;
+  color: var(--color-error);
+}

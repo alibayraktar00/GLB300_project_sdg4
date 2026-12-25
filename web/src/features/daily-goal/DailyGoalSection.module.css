@@ -1,0 +1,62 @@
+/* Günlük hedef. Hangi hedefin görüneceğine yalnızca CSS karar verir; seçim tarayıcıdan çıkmaz. */
+.section,
+.chooser {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  inline-size: 100%;
+}
+
+.unit {
+  composes: titleSm from '../../styles/text.module.css';
+  margin: 0;
+}
+
+.help,
+.note {
+  composes: bodyMd from '../../styles/text.module.css';
+  margin: 0;
+  color: var(--color-on-surface-variant);
+}
+
+.goodGoal,
+.tiredGoal {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: var(--line) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface-low);
+  color: var(--color-on-surface);
+}
+
+/* `:has` desteklenmiyorsa iki hedef de başlığıyla görünür; hiçbir şey kaybolmaz. */
+@supports selector(:has(*)) {
+  .chooser:not(:has(input[value='iyi']:checked)) .goodGoal,
+  .chooser:not(:has(input[value='yorgun']:checked)) .tiredGoal {
+    display: none;
+  }
+}
+
+.goalTitle {
+  composes: titleMd from '../../styles/text.module.css';
+  margin: 0;
+}
+
+.steps {
+  composes: bodyLg from '../../styles/text.module.css';
+  margin: 0;
+  padding-inline-start: var(--space-xl);
+  list-style: decimal;
+}
+
+.steps > li + li {
+  margin-block-start: var(--space-md);
+}
+
+.step {
+  composes: bodyLg from '../../styles/text.module.css';
+  margin: 0;
+}

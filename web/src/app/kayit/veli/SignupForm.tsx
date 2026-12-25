@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState } from 'react';
 
 import { Banner } from '@/components/Banner';
@@ -10,6 +11,15 @@ import { tr } from '@/strings/tr';
 
 import { registerGuardian, type SignupState } from './actions';
 import styles from './SignupForm.module.css';
+
+/** Onaylanan metne bağlantı. Yeni sekmede açılır; formda yazılanlar kaybolmaz. */
+function LegalLink({ href, children }: { href: string; children: string }) {
+  return (
+    <Link href={href} target="_blank">
+      {children}
+    </Link>
+  );
+}
 
 /**
  * Veli kaydı formu: hesap bilgileri ve iki onay ("Okudum, anladım"; "kabul ediyorum" denmez, varsayılan kapalı).
@@ -64,12 +74,17 @@ export function SignupForm() {
         error={errors?.fieldErrors?.password}
       />
       <div className={styles.consents}>
-        <Switch name="readNotice" label={tr.signup.readNotice} defaultChecked={values?.readNotice} />
+        <Switch
+          name="readNotice"
+          label={tr.signup.readNotice}
+          help={<LegalLink href="/gizlilik">{tr.signup.noticeLink}</LegalLink>}
+          defaultChecked={values?.readNotice}
+        />
         {errors?.fieldErrors?.readNotice ? <p className={styles.error}>{errors.fieldErrors.readNotice}</p> : null}
         <Switch
           name="readTerms"
           label={tr.signup.readTerms}
-          help={tr.signup.legalLinks}
+          help={<LegalLink href="/kosullar">{tr.signup.termsLink}</LegalLink>}
           defaultChecked={values?.readTerms}
         />
         {errors?.fieldErrors?.readTerms ? <p className={styles.error}>{errors.fieldErrors.readTerms}</p> : null}

@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/Card';
 import { SectionHeader } from '@/components/SectionHeader';
 import { SignOutButton } from '@/components/SignOutButton';
 import { StateView } from '@/components/StateViews';
+import { DeleteAccount } from '@/features/account-deletion/DeleteAccount';
 import type { PlanProgress } from '@/lib/catch-up-plan';
 import { formatPercent } from '@/lib/format';
 import { listChildrenProgress } from '@/server/catch-up-plan';
@@ -69,12 +70,12 @@ function progressLine(progress: PlanProgress): string {
     : tr.guardianPanel.planProgress(formatPercent(progress.fraction));
 }
 
-type PageProps = { searchParams: Promise<{ eklendi?: string | string[] }> };
+type PageProps = { searchParams: Promise<{ eklendi?: string | string[]; silindi?: string | string[] }> };
 
-/** Veli paneli: karşılama, eklenen çocuklar ve "Çocuk hesabı ekle" (docs/ekran-akislari.md V2). */
+/** Veli paneli: karşılama, eklenen çocuklar, "Çocuk hesabı ekle" (docs/ekran-akislari.md V2) ve hesap silme. */
 export default async function GuardianHomePage({ searchParams }: PageProps) {
   const user = await requireRole('veli');
-  const [children, { eklendi }] = await Promise.all([loadChildren(), searchParams]);
+  const [children, { eklendi, silindi }] = await Promise.all([loadChildren(), searchParams]);
   const progress = await loadProgress(children);
 
   return (
@@ -82,6 +83,7 @@ export default async function GuardianHomePage({ searchParams }: PageProps) {
       <div className={styles.page}>
         <SectionHeader level={1} title={tr.auth.welcome(user.display_name)} />
         {eklendi === '1' ? <Banner tone="success">{tr.child.success}</Banner> : null}
+        {silindi === '1' ? <Banner tone="success">{tr.accountDeletion.child.success}</Banner> : null}
 
         <section className={styles.section} aria-labelledby="cocuklarim">
           <SectionHeader id="cocuklarim" title={tr.guardianPanel.childrenTitle} />
@@ -102,6 +104,7 @@ export default async function GuardianHomePage({ searchParams }: PageProps) {
                         description={tr.guardianPanel.childLine(child.grade, child.username)}
                       />
                       {childProgress ? <p className={styles.progress}>{progressLine(childProgress)}</p> : null}
+                      <DeleteAccount child={{ id: child.id, nickname: child.nickname }} />
                     </Card>
                   </li>
                 );
@@ -116,6 +119,7 @@ export default async function GuardianHomePage({ searchParams }: PageProps) {
         </section>
 
         <SignOutButton />
+        <DeleteAccount />
       </div>
     </AppShell>
   );

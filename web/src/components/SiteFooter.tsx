@@ -5,7 +5,7 @@ import { tr } from '@/strings/tr';
 import styles from './SiteFooter.module.css';
 
 /**
- * Site altbilgisi: her herkese açık sayfanın sonunda gizlilik ve çerez politikası bağlantıları
+ * Site altbilgisi: her herkese açık sayfanın sonunda gizlilik, çerez politikası ve kullanım koşulları bağlantıları
  * (`cerez-politikasi.md` §1 sonuç 3: "Her sayfanın alt kısmında /cerezler bağlantısı bulunur").
  * Giriş yapılmış alanlarda bu bağlantılar Ayarlar > Yasal metinler'dedir.
  */
@@ -24,6 +24,11 @@ export function SiteFooter() {
             <li>
               <Link href="/cerezler" className={styles.link}>
                 {tr.footer.cookies}
+              </Link>
+            </li>
+            <li>
+              <Link href="/kosullar" className={styles.link}>
+                {tr.footer.terms}
               </Link>
             </li>
           </ul>
