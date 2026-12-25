@@ -11,6 +11,13 @@
   margin-inline: auto;
 }
 
+/* Hesap silme sonucu: sayfanın en üstünde, içerikle aynı genişlikte. */
+.result {
+  max-inline-size: var(--measure-content);
+  margin-inline: auto;
+  margin-block-end: var(--space-xl);
+}
+
 .intro {
   display: flex;
   flex-direction: column;
@@ -42,6 +49,10 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
     gap: var(--space-4xl);
+    max-inline-size: 60rem;
+  }
+
+  .result {
     max-inline-size: 60rem;
   }
 }

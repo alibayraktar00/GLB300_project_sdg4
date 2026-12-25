@@ -13,6 +13,12 @@ const from = vi.fn((table: string) => (table === 'students' ? studentsQuery : pr
 vi.mock('@/server/session', () => ({ requireRole: (...args: unknown[]) => requireRole(...args) }));
 vi.mock('@/server/supabase', () => ({ createSupabaseServerClient: async () => ({ from }) }));
 vi.mock('@/components/SignOutButton', () => ({ SignOutButton: () => null }));
+// Silme formunun kendi testleri var (features/account-deletion); burada yalnızca hangi hesap için çizildiğine bakılır.
+vi.mock('@/features/account-deletion/DeleteAccount', () => ({
+  DeleteAccount: ({ child }: { child?: { id: string; nickname: string } }) => (
+    <div data-testid="hesap-sil">{child ? `${child.id}:${child.nickname}` : 'veli'}</div>
+  ),
+}));
 
 const CHILDREN = [
   { profile_id: 'c1', username: 'elif8', grade: 8, profile: { display_name: 'Elif' } },
@@ -26,8 +32,8 @@ function respond(progress: { data: unknown; error: unknown }) {
   progressQuery.in.mockResolvedValue(progress);
 }
 
-async function renderPage() {
-  render(await GuardianHomePage({ searchParams: Promise.resolve({}) }));
+async function renderPage(params: { silindi?: string } = {}) {
+  render(await GuardianHomePage({ searchParams: Promise.resolve(params) }));
 }
 
 const cards = () => within(screen.getByRole('main')).getAllByRole('listitem');
@@ -64,5 +70,24 @@ describe('Veli paneli: plan ilerlemesi', () => {
     await renderPage();
     expect(cards()).toHaveLength(2);
     expect(screen.queryByText(/Plan ilerlemesi/)).toBeNull();
+  });
+});
+
+describe('Veli paneli: hesap silme', () => {
+  it('her çocuğun kartında o çocuk için, en altta velinin kendisi için silme bölümü vardır', async () => {
+    respond({ data: [], error: null });
+    await renderPage();
+    expect(screen.getAllByTestId('hesap-sil').map((element) => element.textContent)).toEqual([
+      'c1:Elif',
+      'c2:Mavi Kuş',
+      'veli',
+    ]);
+    expect(within(cards()[0] as HTMLElement).getByTestId('hesap-sil')).toHaveTextContent('c1:Elif');
+  });
+
+  it('çocuk hesabı silinince sonucu gösterir', async () => {
+    respond({ data: [], error: null });
+    await renderPage({ silindi: '1' });
+    expect(within(screen.getByRole('main')).getByRole('status')).toHaveTextContent(tr.accountDeletion.child.success);
   });
 });

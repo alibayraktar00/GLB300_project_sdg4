@@ -196,6 +196,53 @@ export const tr = {
     planNotStarted: 'Plan ilerlemesi: henüz plan oluşturulmadı',
   },
 
+  /** Hesap silme (veli paneli). Listeler veritabanındaki cascade bağlarıyla aynı olmalı (docs/kvkk-veri.md bölüm 4). */
+  accountDeletion: {
+    confirmWord: 'SİL',
+    confirmLabel: 'Onaylamak için SİL yaz',
+    irreversible: 'Bu işlem geri alınamaz.',
+    deleting: 'Siliniyor',
+    child: {
+      title: 'Çocuğun hesabını sil',
+      /** Yalnızca ekran okuyucu: birden çok çocukta düğmeleri ayırır. */
+      context: (nickname: string) => `(${nickname})`,
+      lead: (nickname: string) => `${nickname} için şunlar silinir:`,
+      items: [
+        'Giriş hesabı: kullanıcı adı ve şifre',
+        'Rumuzu ve öğrenci kaydı',
+        'Gönderdiği bütün soru fotoğrafları',
+        'Soruları, notları ve gönüllülerin cevapları',
+        'Telafi planı ve ilerlemesi',
+        'Planlanmış ve geçmiş ders kayıtları',
+        'Gönüllüyle eşleşmesi',
+        'Bu çocuk için verdiğin açık rızanın kaydı',
+      ],
+      submit: 'Hesabı kalıcı olarak sil',
+      success: 'Çocuğun hesabı ve verileri silindi.',
+    },
+    parent: {
+      title: 'Hesabımı sil',
+      lead: 'Hesabını silersen şunlar silinir:',
+      items: [
+        'Kendi hesabın: adın, e-posta adresin ve şifren',
+        'Verdiğin onayların kayıtları',
+        'Bütün çocuklarının giriş hesapları, rumuzları ve öğrenci kayıtları',
+        'Çocuklarının gönderdiği bütün soru fotoğrafları',
+        'Çocuklarının soruları, notları ve gönüllülerin cevapları',
+        'Çocuklarının telafi planları, ders kayıtları ve gönüllü eşleşmeleri',
+      ],
+      submit: 'Hesabımı kalıcı olarak sil',
+      success: 'Hesabınız ve çocuklarınızın verileri silindi.',
+    },
+    errors: {
+      confirm: 'Silmek için kutuya SİL yazılmalı.',
+      photos:
+        'Fotoğrafların tamamı silinemedi, bu yüzden hesap silinmedi. Bazı fotoğraflar silinmiş olabilir. Biraz sonra tekrar dene.',
+      account: 'Fotoğraflar silindi ama hesap silinemedi. Biraz sonra tekrar dene.',
+      unavailable: 'Silme işlemi tamamlanamadı. Sayfayı yenileyip tekrar dene.',
+    },
+  },
+
   volunteer: {
     title: 'Gönüllü başvurusu',
     intro:
