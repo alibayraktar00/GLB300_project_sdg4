@@ -38,10 +38,12 @@ select is((select array_agg(id)::text from public.profiles),
 select is((select count(*)::int from public.students where profile_id <> '22222222-2222-2222-2222-222222222222'),
   0, 'öğrenci başka öğrencinin kaydını okuyamaz');
 
--- Gönüllü (3333…): tabloda yalnızca kendi profili görünür.
+-- Gönüllü (3333…, seed'de elif'e atanmış): kendi profili ve atandığı öğrencinin profili görünür (ders formundaki
+-- rumuz için, 20261225100000_sessions.sql). Veli, başka aile ve atanmadığı öğrenci görünmez.
 select set_config('request.jwt.claims', '{"sub":"33333333-3333-3333-3333-333333333333"}', true);
-select is((select array_agg(id)::text from public.profiles),
-  '{33333333-3333-3333-3333-333333333333}', 'gönüllü yalnızca kendi profilini okur');
+select is((select array_agg(id order by id)::text from public.profiles),
+  '{22222222-2222-2222-2222-222222222222,33333333-3333-3333-3333-333333333333}',
+  'gönüllü yalnızca kendi profilini ve atandığı öğrencinin profilini okur');
 select is((select count(*)::int from public.students), 0, 'gönüllü students tablosunda hiçbir şey okuyamaz');
 select is((select count(*)::int from public.tutors where profile_id <> '33333333-3333-3333-3333-333333333333'),
   0, 'gönüllü başka gönüllünün kaydını okuyamaz');
