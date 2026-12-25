@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 import { COOKIE_NOTICE_STORAGE_KEY } from '@/lib/appearance';
 import { REMEMBER_COOKIE_NAME } from '@/lib/session-cookies';
@@ -8,13 +8,6 @@ import { tr } from '@/strings/tr';
 import CookiesPage from './cerezler/page';
 import PrivacyPage from './gizlilik/page';
 import TermsPage from './kosullar/page';
-
-const contact = vi.hoisted(() => ({ CONTACT_EMAIL: '[EKİP E-POSTASI]' }));
-vi.mock('@/lib/contact', () => contact);
-
-afterEach(() => {
-  contact.CONTACT_EMAIL = '[EKİP E-POSTASI]';
-});
 
 const main = () => screen.getByRole('main');
 
@@ -36,14 +29,13 @@ describe.each([
     expect(links.map((link) => link.getAttribute('href'))).toEqual([...others, '/']);
   });
 
-  it('iletişim adresi doldurulana kadar düz yazı, doldurulunca e-posta bağlantısıdır', () => {
-    const { unmount } = render(<Page />);
-    expect(main()).toHaveTextContent('[EKİP E-POSTASI]');
-    unmount();
-
-    contact.CONTACT_EMAIL = 'ekip@ornek.test';
+  it('e-posta adresi göstermez, teste davet eden ekip üyesine yönlendirir', () => {
     render(<Page />);
-    expect(screen.getByRole('link', { name: 'ekip@ornek.test' })).toHaveAttribute('href', 'mailto:ekip@ornek.test');
+    expect(main()).toHaveTextContent(
+      'Bu site bir öğrenci projesinin test sürümüdür. Soruların için veya uygunsuz bir şey görürsen seni teste davet eden ekip üyesine yaz.',
+    );
+    expect(main()).not.toHaveTextContent('@');
+    expect(main().querySelector('a[href^="mailto:"]')).toBeNull();
   });
 });
 

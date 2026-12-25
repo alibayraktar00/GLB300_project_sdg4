@@ -550,7 +550,8 @@ export const tr = {
     notice:
       'Bu metni proje ekibi yazdı; hukuki incelemeden geçmedi. Metin, sitenin 25 Aralık 2026 tarihindeki hâlini anlatır.',
     contactTitle: 'Bize ulaş',
-    contact: 'Bu metinle ya da bilgilerinle ilgili soruların için:',
+    contact:
+      'Bu site bir öğrenci projesinin test sürümüdür. Soruların için veya uygunsuz bir şey görürsen seni teste davet eden ekip üyesine yaz.',
     privacy: {
       title: 'Gizlilik Politikası',
       intro:

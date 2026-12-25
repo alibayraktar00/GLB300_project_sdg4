@@ -1,7 +1,6 @@
 import { ButtonLink } from '@/components/Button';
 import { PublicPage } from '@/components/PublicPage';
 import { SectionHeader } from '@/components/SectionHeader';
-import { CONTACT_EMAIL } from '@/lib/contact';
 import { tr } from '@/strings/tr';
 
 import styles from './LegalPage.module.css';
@@ -57,10 +56,7 @@ export function LegalPage({ title, intro, sections, related }: LegalPageProps) {
 
         <section className={styles.section}>
           <SectionHeader title={text.contactTitle} />
-          <p className={styles.body}>
-            {text.contact}{' '}
-            {CONTACT_EMAIL.includes('@') ? <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> : CONTACT_EMAIL}
-          </p>
+          <p className={styles.body}>{text.contact}</p>
         </section>
 
         <div className={styles.links}>
