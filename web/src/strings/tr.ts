@@ -133,6 +133,9 @@ export const tr = {
     childLine: (grade: number, username: string | null) =>
       username ? `${grade}. sınıf · Kullanıcı adı: ${username}` : `${grade}. sınıf`,
     loadError: 'Çocuk listesi şu anda yüklenemedi. Sayfayı yenileyip tekrar dene.',
+    /** Yalnızca yüzde gösterilir; hangi ünitenin ne zaman bittiği gösterilmez (öğrenci geri bildirimi, hafta 7). */
+    planProgress: (percent: string) => `Plan ilerlemesi: ${percent}`,
+    planNotStarted: 'Plan ilerlemesi: henüz plan oluşturulmadı',
   },
 
   volunteer: {
@@ -208,14 +211,32 @@ export const tr = {
   },
 
   studentPlan: {
-    title: '8. Sınıf Matematik Üniteleri',
-    intro: 'Telafi planın bu ünitelerden oluşacak.',
+    title: 'Telafi planım',
     emptyTitle: 'Üniteler henüz eklenmedi',
     emptyMessage: 'Ünite listesi hazır olunca burada görünecek. Daha sonra tekrar bakabilirsin.',
+    /** 1. adım: kaçırılan üniteleri seçme. */
+    chooseIntro: 'Planın yalnızca senin kaçırdığın ünitelerden oluşur. Önce bu üniteleri seçelim.',
+    chooseTitle: 'Hangi konuları kaçırdın?',
+    chooseHelp: 'Derslere ara verdiğin haftalarda işlenen üniteleri işaretle. Birden fazla seçebilirsin.',
+    save: 'Kaydet',
+    backToPlan: 'Plana dön',
+    /** 2. adım: plan. */
+    planIntro: 'Kaçırdığın üniteler, müfredat sırasıyla. Bitirdiğin üniteyi işaretleyebilirsin.',
+    progressLabel: 'Plan ilerlemesi',
+    progress: (done: number, total: number, percent: string) => `İlerleme: ${done} / ${total} konu (${percent})`,
+    changeTopics: 'Konuları değiştir',
+    done: 'Bitirdim',
+    tiredNote: "Yorgun hissettiğin günlerde 5 dakikalık tekrar yeter: EBA'da ünitenin özetine bak.",
     ebaUnit: "EBA'da üniteyi aç",
     ebaStart: (title: string) => `Buradan başla: ${title}`,
     /** Yalnızca ekran okuyucu: tekrar eden bağlantı adlarını üniteyle ayırır ve yeni sekmeyi bildirir. */
     linkContext: (unit: string) => `(${unit}, yeni sekmede açılır)`,
+    /** Yalnızca ekran okuyucu: her "Bitirdim" düğmesini ünitesiyle ayırır. */
+    doneContext: (unit: string) => `(${unit})`,
+    errors: {
+      noneSelected: 'Planın için en az bir ünite seçmelisin.',
+      unavailable: 'Şu anda kaydedilemedi. Biraz sonra tekrar deneyebilirsin.',
+    },
   },
 
   studentQuestions: {

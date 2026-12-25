@@ -1,14 +1,108 @@
-/* Öğrenci planı: başlık ve numaralı ünite listesi; her ünitenin altında EBA bağlantıları. */
+/*
+ * Öğrenci planı: tek sütun. 1. adımda ünite seçimi (onay kutuları), 2. adımda ilerleme ve numaralı ünite listesi.
+ * Dar ekranda (375 px) ve büyük yazıda uzun ünite adları ve bağlantılar satır kırar; yatay kaydırma olmaz.
+ */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-xl);
+  max-inline-size: var(--measure-content);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 1. adım ------------------------------------------------------------------------------------------------ */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+}
+
+.legendTitle {
+  composes: titleLg from '../../../styles/text.module.css';
+  margin: 0;
+  color: var(--color-on-surface);
+}
+
+.help {
+  composes: bodyMd from '../../../styles/text.module.css';
+  margin: 0;
+  color: var(--color-on-surface-variant);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Etiketin tamamı dokunma alanıdır (>= 48 px); kutuya tam isabet gerekmez. */
+.choice {
+  composes: bodyLg from '../../../styles/text.module.css';
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-block-size: var(--tap-min);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-md);
+  color: var(--color-on-surface);
+  cursor: pointer;
+}
+
+.choice:has(.checkbox:checked) {
+  background-color: var(--color-secondary-container);
+  color: var(--color-on-secondary-container);
+}
+
+.checkbox {
+  flex: none;
+  inline-size: var(--icon-md);
+  block-size: var(--icon-md);
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-sm);
+}
+
+.actions > a {
+  align-self: flex-start;
+}
+
+/* 2. adım ------------------------------------------------------------------------------------------------ */
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
+  gap: var(--space-xl);
   margin: 0;
   padding-inline-start: var(--space-xl);
 }
@@ -18,8 +112,18 @@
   color: var(--color-on-surface);
 }
 
+/* Öğe display: list-item kalır (flex olursa numara kaybolur); boşluk kardeşler arasına verilir. */
+.item > * + * {
+  margin-block-start: var(--space-sm);
+}
+
+.item::marker {
+  font-weight: var(--font-weight-semibold);
+}
+
 .unit {
-  display: block;
+  composes: titleMd from '../../../styles/text.module.css';
+  margin: 0;
 }
 
 /* Metin düğmeleri alt alta; dar ekranda ve büyük yazıda uzun başlık satır kırar. */
@@ -27,9 +131,22 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  overflow-wrap: anywhere;
+  max-inline-size: 100%;
 }
 
 .links > a {
   text-align: start;
+}
+
+.note {
+  composes: bodyMd from '../../../styles/text.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  margin: 0;
+  color: var(--color-on-surface-variant);
+}
+
+.noteIcon {
+  flex: none;
 }
