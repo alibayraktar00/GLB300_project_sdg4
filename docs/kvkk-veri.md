@@ -288,7 +288,8 @@ Supabase Auth logları ve veritabanı yedekleri hesapla birlikte silinmez; ne ka
 3. **Aydınlatma metni, koşullar ve açık rıza:** `/gizlilik`, `/cerezler` ve `/kosullar` artık sitenin gerçekte ne yaptığını anlatıyor.
    Hâlâ eksik olanlar:
    - **Hukuki inceleme** yapılmadı; sayfalar bunu açıkça söylüyor.
-   - **İletişim adresi** boş: `web/src/lib/contact.ts` içindeki `CONTACT_EMAIL` doldurulmalı.
+   - **İletişim adresi** örnek bir adres (`yourteam@example.com`) ve posta alamaz: `web/src/lib/contact.ts` içindeki
+     `CONTACT_EMAIL` gerçek adresle değiştirilmeli.
    - ~~**Kullanım koşulları**~~ — **eklendi:** `/kosullar`. Veli kaydındaki iki onay kutusunun altında `/gizlilik` ve
      `/kosullar` bağlantıları var.
    - ~~**Açık rıza metni**~~ — **düzeltildi:** çocuk ekleme ekranındaki metin (`tr.legal`) artık yalnızca sitenin yaptığını
