@@ -27,7 +27,7 @@ describe('AppShell', () => {
     expect(navs).toHaveLength(1);
     expect(navs[0]).toHaveAccessibleName('Ana gezinme');
     const links = within(navs[0]!).getAllByRole('link');
-    expect(links.map((link) => link.textContent)).toEqual(['Bugün', 'Plan', 'Sorular', 'Dersler']);
+    expect(links.map((link) => link.textContent)).toEqual(['Bugün', 'Plan', 'Sorular']);
   });
 
   it('seçili hedef aria-current="page" ile işaretlenir, diğerleri işaretlenmez', () => {
@@ -71,16 +71,18 @@ describe('AppShell', () => {
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   });
 
-  it('Bildirimler ve Ayarlar üst çubukta etiketli bağlantılardır (hedef değil, eylem)', () => {
-    render(
-      <AppShell appRole="ogrenci" currentPath="/ogrenci/bugun">
-        <h1>Bugün</h1>
-      </AppShell>,
-    );
-    expect(screen.getByRole('link', { name: 'Bildirimler' })).toHaveAttribute('href', '/ogrenci/bildirimler');
-    expect(screen.getByRole('link', { name: 'Ayarlar' })).toHaveAttribute('href', '/ogrenci/ayarlar');
-    const nav = screen.getByRole('navigation');
-    expect(within(nav).queryByRole('link', { name: 'Ayarlar' })).toBeNull();
+  it('üst çubukta yalnızca marka bağlantısı vardır; sayfası olmayan Bildirimler ve Ayarlar gösterilmez', () => {
+    for (const role of APP_ROLES) {
+      const { unmount } = render(
+        <AppShell appRole={role} currentPath="">
+          <h1>Sayfa</h1>
+        </AppShell>,
+      );
+      const links = within(screen.getByRole('banner')).getAllByRole('link');
+      expect(links.map((link) => link.getAttribute('href'))).toEqual([roleDestinations(role)[0]?.path]);
+      expect(screen.queryByRole('link', { name: /Bildirimler|Ayarlar/ })).toBeNull();
+      unmount();
+    }
   });
 
   it('simgeler süstür; seçili hedef dolu simge kullanır', () => {
