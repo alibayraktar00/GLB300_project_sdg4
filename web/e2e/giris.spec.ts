@@ -76,6 +76,20 @@ test.describe('veli kaydı', { tag: '@kisa' }, () => {
     await expect(page.getByText('Devam etmek için metni okuduğunu işaretlemelisin.').first()).toBeVisible();
   });
 
+  test('onay kutularının altındaki bağlantılar metni yeni sekmede açar ve kutuyu işaretlemez', async ({ page }) => {
+    await dismissCookieNotice(page);
+    await page.goto('/kayit/veli');
+    for (const { box, link, title } of [
+      { box: 'Aydınlatma metnini okudum, anladım', link: /^Aydınlatma metnini oku /, title: 'Gizlilik Politikası' },
+      { box: 'Kullanım koşullarını okudum', link: /^Kullanım koşullarını oku /, title: 'Kullanım Koşulları' },
+    ]) {
+      const opened = page.waitForEvent('popup');
+      await page.getByRole('link', { name: link }).click();
+      await expect((await opened).getByRole('heading', { level: 1, name: title })).toBeVisible();
+      await expect(page.getByRole('switch', { name: box })).not.toBeChecked();
+    }
+  });
+
   test('ad alanına telefon numarası yazılamaz', async ({ page }) => {
     await dismissCookieNotice(page);
     await page.goto('/kayit/veli');

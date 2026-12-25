@@ -7,6 +7,7 @@ import { tr } from '@/strings/tr';
 
 import CookiesPage from './cerezler/page';
 import PrivacyPage from './gizlilik/page';
+import TermsPage from './kosullar/page';
 
 const contact = vi.hoisted(() => ({ CONTACT_EMAIL: '[EKİP E-POSTASI]' }));
 vi.mock('@/lib/contact', () => contact);
@@ -18,10 +19,11 @@ afterEach(() => {
 const main = () => screen.getByRole('main');
 
 describe.each([
-  { name: '/gizlilik', Page: PrivacyPage, text: tr.legalPages.privacy, other: '/cerezler' },
-  { name: '/cerezler', Page: CookiesPage, text: tr.legalPages.cookies, other: '/gizlilik' },
-])('$name', ({ Page, text, other }) => {
-  it('başlıkları, öğrenci projesi ve hukuki inceleme uyarısını ve diğer sayfaya bağlantıyı gösterir', () => {
+  { name: '/gizlilik', Page: PrivacyPage, text: tr.legalPages.privacy, others: ['/cerezler', '/kosullar'] },
+  { name: '/cerezler', Page: CookiesPage, text: tr.legalPages.cookies, others: ['/gizlilik', '/kosullar'] },
+  { name: '/kosullar', Page: TermsPage, text: tr.legalPages.terms, others: ['/gizlilik', '/cerezler'] },
+])('$name', ({ Page, text, others }) => {
+  it('başlıkları, öğrenci projesi ve hukuki inceleme uyarısını ve diğer sayfalara bağlantıları gösterir', () => {
     render(<Page />);
     expect(screen.getByRole('heading', { level: 1, name: text.title })).toBeInTheDocument();
     expect(within(main()).getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([
@@ -31,7 +33,7 @@ describe.each([
     expect(main()).toHaveTextContent('Bu bir öğrenci projesidir.');
     expect(main()).toHaveTextContent('hukuki incelemeden geçmedi');
     const links = within(main()).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([other, '/']);
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([...others, '/']);
   });
 
   it('iletişim adresi doldurulana kadar düz yazı, doldurulunca e-posta bağlantısıdır', () => {
@@ -42,6 +44,21 @@ describe.each([
     contact.CONTACT_EMAIL = 'ekip@ornek.test';
     render(<Page />);
     expect(screen.getByRole('link', { name: 'ekip@ornek.test' })).toHaveAttribute('href', 'mailto:ekip@ornek.test');
+  });
+});
+
+describe('/kosullar', () => {
+  it('deneme sürümünü, okul ve doktor uyarısını, hesap ve iletişim bilgisi kurallarını yazar', () => {
+    render(<TermsPage />);
+    for (const rule of [
+      'deneme sürümündedir',
+      'okulun, öğretmenin ya da resmî eğitimin yerine geçmez',
+      'sağlık tavsiyesi vermez',
+      'Çocuğun hesabını yalnızca velisi ya da vasisi açar',
+      'telefon numarası, adres, e-posta adresi ya da sosyal medya hesabı paylaşma',
+    ]) {
+      expect(main()).toHaveTextContent(rule);
+    }
   });
 });
 

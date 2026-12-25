@@ -47,17 +47,22 @@ test.describe('ana sayfa: erişilebilirlik (axe), 4 tema', { tag: '@kisa' }, () 
     }
   });
 
-  test('gizlilik ve çerez sayfaları ihlalsiz ve altbilgiden ulaşılır', async ({ page }) => {
+  test('gizlilik, çerez ve koşullar sayfaları ihlalsiz ve altbilgiden ulaşılır', async ({ page }) => {
     await dismissCookieNotice(page);
     await page.goto('/');
-    await page.getByRole('link', { name: 'Gizlilik' }).click();
+    await page.getByRole('link', { name: 'Gizlilik', exact: true }).click();
     await expect(page).toHaveURL(/\/gizlilik$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Gizlilik Politikası' })).toBeVisible();
     await expectNoAxeViolations(page);
 
-    await page.getByRole('link', { name: 'Çerezler' }).click();
+    await page.getByRole('link', { name: 'Çerezler', exact: true }).click();
     await expect(page).toHaveURL(/\/cerezler$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Çerez ve Cihaz Belleği Politikası' })).toBeVisible();
+    await expectNoAxeViolations(page);
+
+    await page.getByRole('link', { name: 'Koşullar', exact: true }).click();
+    await expect(page).toHaveURL(/\/kosullar$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Kullanım Koşulları' })).toBeVisible();
     await expectNoAxeViolations(page);
   });
 });
@@ -193,7 +198,7 @@ test.describe('çerez bilgilendirme notu', { tag: '@kisa' }, () => {
 });
 
 test.describe('yatay kaydırma yok (WCAG 1.4.10 yeniden akış)', { tag: '@kisa' }, () => {
-  for (const url of ['/', '/boyle-bir-sayfa-yok', '/gizlilik', '/cerezler']) {
+  for (const url of ['/', '/boyle-bir-sayfa-yok', '/gizlilik', '/cerezler', '/kosullar']) {
     test(`320 px genişlikte ${url}`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       await page.goto(url);

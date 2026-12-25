@@ -190,7 +190,8 @@ export const tr = {
     passwordHelp: 'En az 10 karakter; harf ve rakam içermeli.',
     readNotice: 'Aydınlatma metnini okudum, anladım',
     readTerms: 'Kullanım koşullarını okudum',
-    legalLinks: 'Metinlere sayfanın altındaki bağlantılardan ulaşılır.',
+    noticeLink: 'Aydınlatma metnini oku (yeni sekmede açılır)',
+    termsLink: 'Kullanım koşullarını oku (yeni sekmede açılır)',
     submit: 'Devam et',
     otpTitle: 'E-postanı doğrula',
     otpIntro: 'E-posta adresine 6 haneli bir kod gönderildi. Kodu yazınca hesabın açılır.',
@@ -438,7 +439,8 @@ export const tr = {
   },
 
   /**
-   * Yasal metinler (hukuk belgesi docs/hukuk/acik-riza-veli.md §3). `legal` öneki: sağlık sözcüğü kuralının
+   * Yasal metinler (açık rıza). Yalnızca sitenin gerçekten yaptığını anlatır; gönüllünün
+   * gördükleri RLS kurallarından gelir (docs/kvkk-veri.md bölüm 2). Değişince `CONSENT_TEXT_VERSION` da değişir. `legal` öneki: sağlık sözcüğü kuralının
    * bilinçli istisnasıdır; yalnızca velinin ayrı rıza ekranında gösterilir.
    */
   legal: {
@@ -446,11 +448,14 @@ export const tr = {
     ar1Intro: (nickname: string) =>
       `Çocuğun dolaylı olarak sağlık durumuna işaret edebilecek verileri (${nickname})`,
     ar1Points: [
-      'Platform, derslere ara vermek zorunda kalan öğrencilere yöneliktir. Çocuğunun platformu kullanması, derslere ara verdiği tarih aralığı ve soru-cevaplarında kendiliğinden yazabileceği ya da fotoğraflarında görünebilecek bilgiler, dolaylı olarak bir sağlık durumuna işaret edebilir.',
-      'Platform hastalık, tanı veya engel bilgisi sormaz ve toplamaz. Arayüzde sağlık bilgisi paylaşılmaması önerilir.',
-      'Bu veriler yalnızca telafi planı, soru-cevap ve gönüllü desteği sunmak için işlenir. Çocuğunla eşleşen gönüllü yalnızca rumuzunu, sınıfını ve sorularını görür; derslere ara verdiği tarihleri görmez.',
-      'Bu rıza olmadan çocuğun için hesap açılamaz, çünkü bu işleme hizmetten ayrılamaz.',
-      'Rızanı istediğin zaman Ayarlar bölümünden geri alabilirsin. Geri aldığında çocuğunun hesabı kapatılır ve verileri en geç 30 gün içinde silinir. Güvenlik kayıtları gizlilik politikasında belirtilen süre boyunca saklanabilir.',
+      'Site, derslere ara vermek zorunda kalan öğrenciler içindir. Çocuğunun siteyi kullanması, kaçırdığını işaretlediği üniteler ve soru notlarında ya da fotoğraflarında görünebilecek bilgiler dolaylı olarak bir sağlık durumuna işaret edebilir.',
+      'Site hastalık, tanı ya da engel bilgisi sormaz. “Bugün nasıl hissediyorsun?” sorusunun cevabı kaydedilmez ve bize gönderilmez. Notların ve fotoğrafların içeriği otomatik olarak denetlenmez; bunlarda sağlık bilgisi paylaşılmamalıdır.',
+      'Bu veriler telafi planı, soru-cevap, dersler ve gönüllü desteği için kullanılır.',
+      'Çocuğuna atanan gönüllü şunları görebilir: rumuzu, hesabının durumu ve açılış tarihi, bütün soruları (fotoğraf, not, zaman ve durum), bu sorulara yazılan cevaplar ve kendi planladığı dersler.',
+      'Gönüllü çocuğunun kullanıcı adını, kayıtlı sınıfını, velisini ve telafi planını göremez. Site yalnızca 8. sınıflar için olduğundan çocuğunun 8. sınıfta olduğunu bilir.',
+      'Supabase projesinin yöneticisi olan ekip üyeleri bütün kayıtları ve fotoğrafları görebilir.',
+      'Bu rıza olmadan çocuğun için hesap açılamaz.',
+      'Rızanı sona erdirmek için Panel sayfasındaki “Çocuğun hesabını sil” bölümünden çocuğunun hesabını silersin. Hesap ve verileri hemen silinir; bu işlem geri alınamaz. Veritabanı yedekleri ve Supabase’in teknik kayıtları bu silmenin kapsamında değildir.',
     ],
     ar1Representative: (nickname: string) =>
       `${nickname} adlı çocuğun velisi veya vasisi (yasal temsilcisi) olduğumu beyan ederim.`,
@@ -524,6 +529,7 @@ export const tr = {
     label: 'Site altbilgisi',
     privacy: 'Gizlilik',
     cookies: 'Çerezler',
+    terms: 'Koşullar',
   },
 
   /** `cerez-politikasi.md` §1 sonuç 3: bilgilendirme notu; tek düğme "Tamam", "Kabul et" yok. */
@@ -536,7 +542,7 @@ export const tr = {
   },
 
   /**
-   * `/gizlilik` ve `/cerezler`. Yalnızca docs/kvkk-veri.md'de yazanı ve kodun yaptığını anlatır; ikisi birlikte
+   * `/gizlilik`, `/cerezler` ve `/kosullar`. Yalnızca docs/kvkk-veri.md'de yazanı ve kodun yaptığını anlatır; ikisi birlikte
    * güncellenir. Olmayan bir özellik ya da hak yazılmaz. Metin değişince `CONSENT_TEXT_VERSION` da değişir.
    */
   legalPages: {
@@ -628,7 +634,7 @@ export const tr = {
             { term: 'Öğrenci', text: 'yalnızca kendi bilgilerini, sorularını, planını ve derslerini.' },
             {
               term: 'Gönüllü',
-              text: 'yalnızca kendisine atanan öğrencinin rumuzunu, hesap durumunu, sorularını, fotoğraflarını, notlarını, cevaplarını ve kendi planladığı dersleri. Öğrencinin kullanıcı adını, velisini ve telafi planını göremez.',
+              text: 'yalnızca kendisine atanan öğrencinin rumuzunu, hesabının durumunu ve açılış tarihini, sorularını, fotoğraflarını, notlarını, cevaplarını ve kendi planladığı dersleri. Öğrencinin kullanıcı adını, kayıtlı sınıfını, velisini ve telafi planını göremez.',
             },
             {
               term: 'Proje ekibi',
@@ -671,8 +677,49 @@ export const tr = {
             { text: 'Bilgilerin ne kadar süre saklanacağı henüz belirlenmedi. Kullanılmayan hesaplar kendiliğinden silinmez.' },
             { text: 'Bilgilerinin bir kopyasını indirebileceğin bir sayfa yok.' },
             { text: 'Tek bir soruyu ya da fotoğrafı silmek için bir düğme yok.' },
-            { text: 'Çocuğun için verdiğin açık rızayı hesabı silmeden geri almak için bir düğme yok.' },
+            { text: 'Çocuğun için verdiğin açık rızayı yalnızca hesabını silerek sona erdirebilirsin.' },
           ],
+        },
+      ],
+    },
+    terms: {
+      title: 'Kullanım Koşulları',
+      intro:
+        'Eğitim Köprüsü deneme sürümündedir. Derslerine ara vermek zorunda kalan 8. sınıf öğrencilerine gönüllü üniversite öğrencileriyle matematikte destek olmayı amaçlar.',
+      sections: [
+        {
+          title: 'Deneme sürümü ne demek',
+          items: [
+            { text: 'Sitede hatalar olabilir; site değişebilir, durabilir ya da kapanabilir.' },
+            { text: 'Her öğrenciye gönüllü bulunacağına ya da her soruya cevap geleceğine söz veremeyiz.' },
+            { text: 'Cevapları gönüllüler yazar. Cevaplarda hata olabilir.' },
+          ],
+        },
+        {
+          title: 'Okulun ve doktorun yerini tutmaz',
+          items: [
+            { text: 'Site okulun, öğretmenin ya da resmî eğitimin yerine geçmez.' },
+            { text: 'Site ve gönüllüler sağlık tavsiyesi vermez. Sağlıkla ilgili sorular için doktora başvur.' },
+          ],
+        },
+        {
+          title: 'Hesaplar',
+          items: [
+            { text: 'Çocuğun hesabını yalnızca velisi ya da vasisi açar. Çocuk kendi başına kayıt olamaz.' },
+            { text: 'Şifreyi çocuğa velisi verir. Şifreler başka kimseyle paylaşılmamalıdır.' },
+            { text: 'Veli, çocuğunun hesabını ya da kendi hesabını Panel sayfasından silebilir.' },
+          ],
+        },
+        {
+          title: 'İletişim bilgisi paylaşmak yasak',
+          items: [
+            {
+              text: 'Soru notlarında, fotoğraflarda, cevaplarda ve derslerde telefon numarası, adres, e-posta adresi ya da sosyal medya hesabı paylaşma ve isteme.',
+            },
+            { text: 'Soru fotoğrafında çocuğun yüzü, adı ya da okul bilgisi görünmemelidir.' },
+            { text: 'Dersler için yalnızca sitede paylaşılan Google Meet ya da Zoom bağlantısı kullanılır.' },
+          ],
+          outro: 'Notları, fotoğrafları ve cevapları otomatik olarak denetlemiyoruz. Uygunsuz bir şey görürsen bize yaz.',
         },
       ],
     },

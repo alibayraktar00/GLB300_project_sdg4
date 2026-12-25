@@ -28,6 +28,12 @@
   color: var(--color-on-surface-variant);
 }
 
+/* Açıklamadaki bağlantı, satırı kaplayan görünmez kutunun üstünde kalır; tıklanınca anahtarı değiştirmez. */
+.help a {
+  position: relative;
+  z-index: 1;
+}
+
 /* Gerçek onay kutusu satırın tamamını kaplar (görünmez); klavye ve ekran okuyucu bunu kullanır. */
 .input {
   position: absolute;

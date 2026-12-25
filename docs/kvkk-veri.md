@@ -43,8 +43,8 @@
   when the account is created. Parents' consents are now saved (`consents` table); the database refuses a parent
   sign-up or a child account without them.
 - **Missing before going live:** account deletion for volunteers, a way
-  to withdraw consent without deleting the account, legal review of the privacy and cookie pages (they now
-  describe what the site does, but are still a draft) and a terms-of-use text, retention periods, a way for people to request a copy of their data, a legal basis for the transfer
+  to withdraw consent without deleting the account, legal review of the privacy, cookie, terms and
+  consent texts (they describe what the site does, but are still a draft), retention periods, a way for people to request a copy of their data, a legal basis for the transfer
   abroad, a plan for storing volunteers' student ID documents, and cleaning up unlinked photos: if saving a question
   fails after its photo was uploaded, the photo stays in storage with no question until the account is deleted.
 
@@ -171,8 +171,8 @@ Ayrıca:
   atanmamış gönüllü, hesabı beklemede ya da askıda olan gönüllü (atanmış olsa bile) ve giriş yapmamış ziyaretçi
   göremez (test: `supabase/tests/database/09_sorular.sql`).
 - **Gönüllü, öğrencinin yalnızca profil satırını görür:** aktif gönüllü, atandığı öğrencinin rumuzunu ve hesap
-  durumunu okur (ders planlarken öğrenciyi seçmek için; `20261225100000_sessions.sql`). Kullanıcı adını, velisini ve
-  telafi planını göremez.
+  durumunu okur (ders planlarken öğrenciyi seçmek için; `20261225100000_sessions.sql`). Kullanıcı adını, sınıfını, velisini
+  ve telafi planını göremez (`students` tablosunu hiç okuyamaz, test `01_profil_okuma.sql`).
 - **Fotoğraflar gizli bir kovadadır** (`soru-fotograflari`, herkese açık değil). Sayfa her açıldığında fotoğraf için
   **120 saniye** geçerli, imzalı bir adres üretilir (`web/src/server/questions.ts`). Bu adres yalnızca yukarıdaki
   kişilerin oturumuyla üretilebilir. Süre dolunca adres çalışmaz; ancak süresi içinde adresi eline geçiren biri
@@ -271,7 +271,8 @@ Supabase Auth logları ve veritabanı yedekleri hesapla birlikte silinmez; ne ka
    - Çocuk hesabı açılırken o çocuk için bir açık rıza satırı. `create_child_account` rıza sürümü olmadan hesap
      açmaz; satır hesapla aynı işlemde yazılır.
    - Metin sürümü web uygulamasındaki `CONSENT_TEXT_VERSION` sabitidir (`web/src/lib/consent.ts`), şu an
-     `2026-12-taslak-2` (`2026-12-taslak` ile onaylayanlar yer tutucu sayfaları görmüştü).
+     `2026-12-taslak-3`. `2026-12-taslak` ile onaylayanlar yer tutucu sayfaları görmüştü; ilk iki sürümde açık rıza
+     metni yanlıştı ve kullanım koşulları yoktu.
 
    Hâlâ eksik olanlar:
    - **Rızanın geri alınması:** hesabı silmeden rızayı geri almanın bir yolu yok. Çocuğun hesabı silinince
@@ -284,13 +285,14 @@ Supabase Auth logları ve veritabanı yedekleri hesapla birlikte silinmez; ne ka
      şimdilik yalnızca veliler için.
    - **Var olan hesaplar:** bu değişiklikten önce açılan veli ve çocuk hesaplarının onay kaydı yok (yerel test
      verisi `supabase/seed.sql` dahil).
-3. **Aydınlatma metni ve gizlilik sayfası:** `/gizlilik` ve `/cerezler` artık sitenin gerçekte ne yaptığını anlatıyor.
+3. **Aydınlatma metni, koşullar ve açık rıza:** `/gizlilik`, `/cerezler` ve `/kosullar` artık sitenin gerçekte ne yaptığını anlatıyor.
    Hâlâ eksik olanlar:
    - **Hukuki inceleme** yapılmadı; sayfalar bunu açıkça söylüyor.
    - **İletişim adresi** boş: `web/src/lib/contact.ts` içindeki `CONTACT_EMAIL` doldurulmalı.
-   - **Kullanım koşulları** metni yok; veli kayıtta okumadığı bir metni okuduğunu işaretlemiş oluyor.
-   - **Açık rıza metni** (`tr.legal`, çocuk ekleme) sitede olmayan şeyler söylüyor: rızanın Ayarlar bölümünden geri
-     alınabildiğini, verilerin 30 gün içinde silindiğini ve gönüllünün sınıfı gördüğünü. Düzeltilmeli.
+   - ~~**Kullanım koşulları**~~ — **eklendi:** `/kosullar`. Veli kaydındaki iki onay kutusunun altında `/gizlilik` ve
+     `/kosullar` bağlantıları var.
+   - ~~**Açık rıza metni**~~ — **düzeltildi:** çocuk ekleme ekranındaki metin (`tr.legal`) artık yalnızca sitenin yaptığını
+     anlatıyor. Rıza, çocuğun hesabı `/veli/panel` sayfasından silinerek sona erer (bölüm 4).
 4. **Saklama süreleri:** hiçbir veri için saklama süresi belirlenmedi. Uzun süre kullanılmayan hesaplar
    otomatik silinmiyor. Supabase Auth loglarının ve yedeklerin süresi de ayarlanmadı.
 5. **Bilgi ve kopya talebi:** KVKK'ya göre kişi, hakkında hangi verilerin tutulduğunu sorabilir. Bunun için bir

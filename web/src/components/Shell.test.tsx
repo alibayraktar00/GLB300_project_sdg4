@@ -112,11 +112,12 @@ describe('AppShell', () => {
 });
 
 describe('SiteFooter ve SkipLink', () => {
-  it('altbilgide /gizlilik ve /cerezler bağlantıları vardır', () => {
+  it('altbilgide /gizlilik, /cerezler ve /kosullar bağlantıları vardır', () => {
     render(<SiteFooter />);
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Gizlilik' })).toHaveAttribute('href', '/gizlilik');
     expect(screen.getByRole('link', { name: 'Çerezler' })).toHaveAttribute('href', '/cerezler');
+    expect(screen.getByRole('link', { name: 'Koşullar' })).toHaveAttribute('href', '/kosullar');
   });
 
   it('"İçeriğe geç" bağlantısı main#icerik hedefine gider', () => {

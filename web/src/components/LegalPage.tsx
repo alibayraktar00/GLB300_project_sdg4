@@ -18,12 +18,12 @@ type LegalPageProps = {
   title: string;
   intro: string;
   sections: readonly LegalSection[];
-  /** Diğer yasal sayfaya bağlantı. */
-  related: { href: string; label: string };
+  /** Diğer yasal sayfalara bağlantılar. */
+  related: readonly { href: string; label: string }[];
 };
 
 /**
- * `/gizlilik` ve `/cerezler` sayfaları. Metinler `tr.legalPages` içindedir ve docs/kvkk-veri.md ile kodun yaptığını
+ * `/gizlilik`, `/cerezler` ve `/kosullar` sayfaları. Metinler `tr.legalPages` içindedir ve docs/kvkk-veri.md ile kodun yaptığını
  * anlatır; kod değişince ikisi de güncellenmelidir. Metin değişirse `CONSENT_TEXT_VERSION` da değişir (lib/consent.ts).
  */
 export function LegalPage({ title, intro, sections, related }: LegalPageProps) {
@@ -64,9 +64,11 @@ export function LegalPage({ title, intro, sections, related }: LegalPageProps) {
         </section>
 
         <div className={styles.links}>
-          <ButtonLink href={related.href} variant="text">
-            {related.label}
-          </ButtonLink>
+          {related.map((page) => (
+            <ButtonLink key={page.href} href={page.href} variant="text">
+              {page.label}
+            </ButtonLink>
+          ))}
           <ButtonLink href="/" variant="secondary" icon="arrow_back">
             {tr.common.homeLink}
           </ButtonLink>

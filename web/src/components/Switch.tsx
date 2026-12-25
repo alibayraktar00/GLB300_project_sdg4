@@ -1,12 +1,12 @@
-import { useId, type InputHTMLAttributes } from 'react';
+import { useId, type InputHTMLAttributes, type ReactNode } from 'react';
 
 import { Icon } from './Icon';
 import styles from './Switch.module.css';
 
 type SwitchProps = {
   label: string;
-  /** Görünen açıklama ("Bu ayar yalnızca bu cihazda saklanır."); `aria-describedby` ile bağlanır. */
-  help?: string;
+  /** Görünen açıklama ("Bu ayar yalnızca bu cihazda saklanır."); `aria-describedby` ile bağlanır. Bağlantı içerebilir. */
+  help?: ReactNode;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'type' | 'role' | 'className' | 'style' | 'children' | 'id'>;
 
 /**
