@@ -52,7 +52,65 @@ export const tr = {
   guardianLessons: {
     emptyTitle: 'Henüz planlanmış ders yok',
     emptyBody: 'Ders saati belirlendiğinde bağlantı burada görünür.',
+    upcomingTitle: 'Yaklaşan dersler',
+    loadError: 'Dersler şu anda yüklenemedi. Sayfayı yenileyip tekrar dene.',
     helpTitle: 'Dersler hakkında',
+  },
+
+  /** Ders kartı: gönüllü, öğrenci ve veli sayfalarında ortak. */
+  sessionCard: {
+    duration: (minutes: number) => `${minutes} dakika`,
+    join: 'Derse katıl',
+    openLink: 'Ders bağlantısını aç',
+    /** Yalnızca ekran okuyucu: tekrar eden bağlantı adlarını ders zamanıyla ayırır ve yeni sekmeyi bildirir. */
+    linkContext: (when: string) => `(${when}, yeni sekmede açılır)`,
+    student: (name: string) => `Öğrenci: ${name}`,
+    status: { planlandi: 'Planlandı', yapildi: 'Yapıldı', yapilmadi: 'Yapılmadı' },
+  },
+
+  studentToday: {
+    sessionsTitle: 'Yaklaşan derslerin',
+    sessionsEmpty: 'Planlanmış ders yok. Gönüllün ders planlayınca burada görünecek.',
+    loadError: 'Dersler şu anda yüklenemedi. Biraz sonra tekrar deneyebilirsin.',
+  },
+
+  tutorSessions: {
+    title: 'Dersler',
+    intro: 'Sana atanmış öğrencilerle ders planla. Dersler Google Meet ya da Zoom bağlantısıyla yapılır.',
+    formTitle: 'Yeni ders',
+    student: 'Öğrenci',
+    studentPlaceholder: 'Öğrenci seç',
+    date: 'Tarih',
+    time: 'Saat',
+    timeHelp: 'Türkiye saatiyle.',
+    duration: 'Süre (dakika)',
+    durationHelp: '15 ile 90 dakika arası.',
+    link: 'Ders bağlantısı',
+    linkHelp: 'Google Meet ya da Zoom bağlantısı; https:// ile başlar.',
+    submit: 'Dersi ekle',
+    sending: 'Ekleniyor',
+    sent: 'Ders eklendi.',
+    noStudentsTitle: 'Henüz atanmış öğrencin yok',
+    noStudentsMessage: 'Sana bir öğrenci atanınca buradan ders planlayabilirsin.',
+    upcomingTitle: 'Yaklaşan dersler',
+    upcomingEmpty: 'Yaklaşan ders yok.',
+    pastTitle: 'Geçmiş dersler',
+    pastEmpty: 'Geçmiş ders yok.',
+    attendance: (done: number, total: number, percent: string) => `Katılım: ${done} / ${total} ders (${percent})`,
+    attendanceNone: 'Katılım: henüz işaretlenmiş ders yok',
+    statusQuestion: 'Ders yapıldı mı?',
+    markDone: 'Yapıldı',
+    markMissed: 'Yapılmadı',
+    errors: {
+      studentRequired: 'Bir öğrenci seçilmeli.',
+      dateInvalid: 'Geçerli bir tarih seçilmeli.',
+      timeInvalid: 'Geçerli bir saat seçilmeli.',
+      inPast: 'Ders zamanı ileri bir tarih ve saat olmalı.',
+      durationInvalid: 'Süre 15 ile 90 dakika arasında bir tam sayı olmalı.',
+      linkInvalid: 'Bağlantı https://meet.google.com/ ya da https://zoom.us/ ile başlamalı.',
+      notAllowed: 'Bu öğrenci için ders eklenemiyor.',
+      unavailable: 'Ders şu anda kaydedilemiyor. Biraz sonra tekrar deneyebilirsin.',
+    },
   },
 
   auth: {

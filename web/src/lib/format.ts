@@ -11,3 +11,15 @@ export function formatDateTime(value: string | Date): string {
     timeZone: 'Europe/Istanbul',
   }).format(new Date(value));
 }
+
+/** Ders zamanı, Türkiye saatiyle ve gün adıyla: "28 Aralık Pazartesi 15:30". */
+export function formatSessionTime(value: string | Date): string {
+  return new Intl.DateTimeFormat('tr-TR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Europe/Istanbul',
+  }).format(new Date(value));
+}
