@@ -22,3 +22,10 @@
   padding: 0;
   list-style: none;
 }
+
+/* Çocuğun plan ilerlemesi: yalnızca yüzde, kartın altında tek satır. */
+.progress {
+  composes: bodyMd from '../../../styles/text.module.css';
+  margin: var(--space-sm) 0 0;
+  color: var(--color-on-surface-variant);
+}

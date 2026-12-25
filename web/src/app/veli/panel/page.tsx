@@ -7,6 +7,9 @@ import { Card, CardContent } from '@/components/Card';
 import { SectionHeader } from '@/components/SectionHeader';
 import { SignOutButton } from '@/components/SignOutButton';
 import { StateView } from '@/components/StateViews';
+import type { PlanProgress } from '@/lib/catch-up-plan';
+import { formatPercent } from '@/lib/format';
+import { listChildrenProgress } from '@/server/catch-up-plan';
 import { requireRole } from '@/server/session';
 import { createSupabaseServerClient } from '@/server/supabase';
 import { tr } from '@/strings/tr';
@@ -43,12 +46,36 @@ async function loadChildren(): Promise<Child[] | null> {
   }
 }
 
+/**
+ * Çocukların plan ilerlemesi (RLS: veli yalnızca kendi çocuklarının satırlarını okur). Sayfada yalnızca yüzde
+ * gösterilir. Sorgu başarısız olursa null: çocuk listesi yine görünür, ilerleme satırı gösterilmez.
+ */
+async function loadProgress(children: Child[] | null): Promise<Map<string, PlanProgress> | null> {
+  if (!children || children.length === 0) return null;
+  try {
+    return await listChildrenProgress(
+      await createSupabaseServerClient(),
+      children.map((child) => child.id),
+    );
+  } catch {
+    return null;
+  }
+}
+
+/** "Plan ilerlemesi: %40"; plan henüz yoksa bunu söyler. Ünite adı ya da tarih gösterilmez. */
+function progressLine(progress: PlanProgress): string {
+  return progress.total === 0
+    ? tr.guardianPanel.planNotStarted
+    : tr.guardianPanel.planProgress(formatPercent(progress.fraction));
+}
+
 type PageProps = { searchParams: Promise<{ eklendi?: string | string[] }> };
 
 /** Veli paneli: karşılama, eklenen çocuklar ve "Çocuk hesabı ekle" (docs/ekran-akislari.md V2). */
 export default async function GuardianHomePage({ searchParams }: PageProps) {
   const user = await requireRole('veli');
   const [children, { eklendi }] = await Promise.all([loadChildren(), searchParams]);
+  const progress = await loadProgress(children);
 
   return (
     <AppShell appRole="veli">
@@ -64,17 +91,21 @@ export default async function GuardianHomePage({ searchParams }: PageProps) {
             <StateView icon="family_restroom" title={tr.guardianPanel.emptyTitle} message={tr.guardianPanel.emptyBody} />
           ) : (
             <ul className={styles.list}>
-              {children.map((child) => (
-                <li key={child.id}>
-                  <Card>
-                    <CardContent
-                      icon="backpack"
-                      title={child.nickname}
-                      description={tr.guardianPanel.childLine(child.grade, child.username)}
-                    />
-                  </Card>
-                </li>
-              ))}
+              {children.map((child) => {
+                const childProgress = progress?.get(child.id);
+                return (
+                  <li key={child.id}>
+                    <Card>
+                      <CardContent
+                        icon="backpack"
+                        title={child.nickname}
+                        description={tr.guardianPanel.childLine(child.grade, child.username)}
+                      />
+                      {childProgress ? <p className={styles.progress}>{progressLine(childProgress)}</p> : null}
+                    </Card>
+                  </li>
+                );
+              })}
             </ul>
           )}
           <div>
